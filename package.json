@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/building_blocks_rn",
-  "version": "0.0.136",
+  "version": "0.0.137",
   "description": "Higher-level shared UI building blocks for Sudobility React Native apps",
   "type": "module",
   "main": "./dist/index.js",
@@ -47,7 +47,7 @@
     "@react-navigation/native": ">=7.0.0",
     "@react-navigation/native-stack": ">=7.0.0",
     "@react-navigation/bottom-tabs": ">=7.0.0",
-    "@sudobility/navigation": "^0.0.3",
+    "@sudobility/navigation": ">=0.0.3",
     "i18next": "^23.0.0 || ^24.0.0 || ^25.0.0",
     "react-i18next": "^14.0.0 || ^15.0.0 || ^16.0.0",
     "@react-native-async-storage/async-storage": ">=1.0.0",
@@ -55,8 +55,8 @@
     "@sudobility/types": "^1.11.3",
     "react-native-localize": ">=3.0.0",
     "react-native-in-app-review": ">=4.4.2",
-    "@sudobility/components-rn": "^1.0.164",
-    "@sudobility/native_modules_rn": "^0.0.1",
+    "@sudobility/components-rn": "^1.0.165",
+    "@sudobility/native_modules_rn": ">=0.0.1",
     "@sudobility/auth_lib": ">=0.0.135"
   },
   "peerDependenciesMeta": {
@@ -91,8 +91,8 @@
     "@react-navigation/bottom-tabs": "~7.21.0",
     "@react-navigation/native": "~7.5.1",
     "@react-navigation/native-stack": "~7.21.0",
-    "@sudobility/components-rn": "^1.0.164",
-    "@sudobility/navigation": "^0.0.3",
+    "@sudobility/components-rn": "^1.0.165",
+    "@sudobility/navigation": ">=0.0.3",
     "@sudobility/types": "^1.11.3",
     "@tanstack/react-query": "~5.104.5",
     "@types/react": "~19.3.0",
@@ -114,7 +114,7 @@
     "react-native-safe-area-context": "~5.10.1",
     "typescript": "~6.0.3",
     "vitest": "~4.1.12",
-    "@sudobility/native_modules_rn": "^0.0.1"
+    "@sudobility/native_modules_rn": ">=0.0.1"
   },
   "publishConfig": {
     "access": "public"
