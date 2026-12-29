@@ -8,11 +8,16 @@
  * - an API provider inside it (`ApiProvider`);
  * - the app's own providers (`AppProviders`) **inside both**, so they can read
  *   the signed-in user and the API context — the web's order;
- * - a query cache reset when the signed-in user changes (pass `queryClient`).
+ * - a query cache reset when the signed-in user changes (pass `queryClient`);
+ * - the app's `RouterWrapper`, if given, around the content (inside the app
+ *   providers, as on the web). There is no default router: a React Native
+ *   app's navigator is its own.
  *
- * Unlike the web wrapper there is no built-in default `ApiProvider`: this
- * package's `ApiProvider` is given its token by the app (it takes no Firebase
- * dependency), so the app passes one already bound to its auth state.
+ * The API provider: the app's (`ApiProvider`), none (`false`), or — when
+ * `baseUrl` or `testMode` is given, as on the web — this package's
+ * `ApiProvider` with them, which follows the Firebase user itself through
+ * `@sudobility/auth_lib`. Given none of these, no API provider is mounted
+ * (an app may compose its own outside).
  */
 import React from 'react';
 import type { ComponentType, ReactNode } from 'react';
@@ -20,6 +25,7 @@ import { SudobilityAppRN } from './SudobilityAppRN';
 import type { SudobilityAppRNProps } from './SudobilityAppRN';
 import { AuthQueryCacheReset } from './AuthQueryCacheReset';
 import type { QueryCacheLike } from './AuthQueryCacheReset';
+import { ApiProvider as DefaultApiProvider } from '../api/ApiContext';
 
 export interface SudobilityAppRNWithFirebaseAuthProps extends SudobilityAppRNProps {
   /**
@@ -33,7 +39,8 @@ export interface SudobilityAppRNWithFirebaseAuthProps extends SudobilityAppRNPro
   AuthProvider?: ComponentType<{ children: ReactNode }>;
   /**
    * API provider component (wraps the content with an auth-aware API context).
-   * Pass `false`, or leave it out, for none.
+   * Pass `false` for none. Left out, the built-in `ApiProvider` is mounted
+   * when `baseUrl` or `testMode` is given, and none otherwise.
    */
   ApiProvider?: ComponentType<{ children: ReactNode }> | false;
   /** @deprecated Use `ApiProvider` — the web's name for the same slot. */
@@ -48,18 +55,36 @@ export interface SudobilityAppRNWithFirebaseAuthProps extends SudobilityAppRNPro
    * signed-in user (the API provider's `userId`) signs out or changes, so one
    * user's data is never shown to the next.
    */
-  queryClient?: QueryCacheLike | QueryClientLike;
+  queryClient?: QueryClientLike;
+  /**
+   * Base URL for API requests, as on the web: passed to the built-in
+   * `ApiProvider` (mounted when no `ApiProvider` is given).
+   */
+  baseUrl?: string;
+  /**
+   * Whether running in test/sandbox mode, as on the web: passed to the
+   * built-in `ApiProvider`. Defaults to false.
+   */
+  testMode?: boolean;
+  /**
+   * Wraps the content (inside the app providers), as on the web — e.g. a
+   * navigation container. Left out, the content is not wrapped.
+   */
+  RouterWrapper?: ComponentType<{ children: ReactNode }>;
 }
 
 /**
  * A query client typed by shape, as the web types it. The cache reset needs
  * `clear()`, which a react-query `QueryClient` has.
  */
-export type QueryClientLike = {
+export type QueryClientShape = {
   getDefaultOptions: () => unknown;
   getQueryCache: () => unknown;
   getMutationCache: () => unknown;
 };
+
+/** What `queryClient` takes: a react-query `QueryClient`, or just its cache. */
+export type QueryClientLike = QueryCacheLike | QueryClientShape;
 
 const canClear = (client: unknown): client is QueryCacheLike =>
   typeof (client as { clear?: unknown } | null)?.clear === 'function';
@@ -72,6 +97,9 @@ export function SudobilityAppRNWithFirebaseAuth({
   ApiProviderComponent,
   AppProviders,
   queryClient,
+  baseUrl,
+  testMode,
+  RouterWrapper,
   ...appProps
 }: SudobilityAppRNWithFirebaseAuthProps) {
   const AuthProviderComponent = AuthProviderWrapper ?? AuthProvider;
@@ -84,6 +112,10 @@ export function SudobilityAppRNWithFirebaseAuth({
     ApiProviderProp === false
       ? null
       : (ApiProviderProp ?? ApiProviderComponent);
+  const useDefaultApi =
+    ApiProviderProp !== false &&
+    !ApiProviderResolved &&
+    (baseUrl !== undefined || testMode !== undefined);
 
   let content: ReactNode = (
     <>
@@ -94,14 +126,25 @@ export function SudobilityAppRNWithFirebaseAuth({
     </>
   );
 
+  // The app's router wrapper, inside the app providers (the web's order)
+  if (RouterWrapper) {
+    content = <RouterWrapper>{content}</RouterWrapper>;
+  }
+
   // App providers (innermost: inside auth and API, so they can use both)
   if (AppProviders) {
     content = <AppProviders>{content}</AppProviders>;
   }
 
-  // API provider (custom or none)
+  // API provider (custom, built-in with baseUrl/testMode, or none)
   if (ApiProviderResolved) {
     content = <ApiProviderResolved>{content}</ApiProviderResolved>;
+  } else if (useDefaultApi) {
+    content = (
+      <DefaultApiProvider baseUrl={baseUrl} testMode={testMode ?? false}>
+        {content}
+      </DefaultApiProvider>
+    );
   }
 
   // Mount the app-provided auth provider around everything.

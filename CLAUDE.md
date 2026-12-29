@@ -64,13 +64,16 @@ Exports use the **web names** (plan `ui.md`, decision 1); the RN names
 `AppTopBarWithWallet` (needs the web-only `@sudobility/web3-components`) are
 exported but render nothing, so shared code can use them. Absent:
 `LinkComponentProps` / `DefaultLinkComponent` (anchors and routers), and in the
-app wrapper `HelmetProvider`, `RouterWrapper` and the route-based
-`PageTracker`.
+app wrapper `HelmetProvider` and the route-based `PageTracker`. The Firebase
+wrapper takes the web's `RouterWrapper` (wraps the content if given; no
+default router), `baseUrl`/`testMode` (mount the built-in `ApiProvider` when
+no `ApiProvider` is given) and `queryClient`; `AuthProvider` /
+`ApiProviderComponent` are its deprecated RN aliases of `AuthProviderWrapper` /
+`ApiProvider`.
 
 **Not mirrored yet** (each needs a dependency or design decision — do not
 half-build): `GlobalSettingsPage` and `MasterDetailPage` (on components-rn's
-`MasterDetailLayout`); a self-managing `ApiProvider` and a default one in the
-Firebase wrapper (needs `@sudobility/auth_lib`); the wrapper's default
+`MasterDetailLayout`); the wrapper's default
 `QueryClient`, `NetworkProvider` and `InfoBanner` (need `@tanstack/react-query`
 and `@sudobility/di_rn` as hard peers); `LoginPage`'s dev-time misconfiguration
 warnings (a `console.warn` is a LogBox toast here).

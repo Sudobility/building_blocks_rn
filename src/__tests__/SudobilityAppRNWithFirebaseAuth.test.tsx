@@ -144,6 +144,105 @@ describe('SudobilityAppRNWithFirebaseAuth', () => {
   });
 });
 
+describe('SudobilityAppRNWithFirebaseAuth web props', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    AsyncStorage.getItem.mockResolvedValue(null);
+  });
+
+  function ApiProbe() {
+    const api = useApiSafe();
+    return (
+      <Text>{api ? `api=${api.baseUrl} test=${api.testMode}` : 'no api'}</Text>
+    );
+  }
+
+  it('mounts the built-in ApiProvider with baseUrl and testMode', async () => {
+    const { getByText } = await render(
+      <SudobilityAppRNWithFirebaseAuth
+        AuthProviderWrapper={Auth}
+        baseUrl='https://api.example'
+        testMode
+      >
+        <ApiProbe />
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(getByText('api=https://api.example test=true')).toBeTruthy();
+  });
+
+  it('mounts no API provider without ApiProvider, baseUrl or testMode', async () => {
+    const { getByText } = await render(
+      <SudobilityAppRNWithFirebaseAuth AuthProviderWrapper={Auth}>
+        <ApiProbe />
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(getByText('no api')).toBeTruthy();
+  });
+
+  it('prefers the app ApiProvider, and none with false, over baseUrl', async () => {
+    const custom = await render(
+      <SudobilityAppRNWithFirebaseAuth
+        AuthProviderWrapper={Auth}
+        ApiProvider={apiProviderFor('u1')}
+        baseUrl='https://other.example'
+      >
+        <ApiProbe />
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(custom.getByText('api=https://api.example test=false')).toBeTruthy();
+    custom.unmount();
+
+    const none = await render(
+      <SudobilityAppRNWithFirebaseAuth
+        AuthProviderWrapper={Auth}
+        ApiProvider={false}
+        baseUrl='https://other.example'
+      >
+        <ApiProbe />
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(none.getByText('no api')).toBeTruthy();
+  });
+
+  it('wraps the content in RouterWrapper, inside the app providers', async () => {
+    const RouterContext = createContext(false);
+    const RouterWrapper = ({ children }: { children: React.ReactNode }) => (
+      <RouterContext.Provider value>{children}</RouterContext.Provider>
+    );
+    function RouterProbe() {
+      return <Text>{`router=${useContext(RouterContext)}`}</Text>;
+    }
+    const { getByText } = await render(
+      <SudobilityAppRNWithFirebaseAuth
+        AuthProviderWrapper={Auth}
+        RouterWrapper={RouterWrapper}
+      >
+        <RouterProbe />
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(getByText('router=true')).toBeTruthy();
+  });
+
+  it('takes a react-query client shape as queryClient', async () => {
+    const client = {
+      getDefaultOptions: () => ({}),
+      getQueryCache: () => ({}),
+      getMutationCache: () => ({}),
+      clear: vi.fn(),
+    };
+    const { getByText } = await render(
+      <SudobilityAppRNWithFirebaseAuth
+        AuthProviderWrapper={Auth}
+        ApiProvider={apiProviderFor('u1')}
+        queryClient={client}
+      >
+        <Text>content</Text>
+      </SudobilityAppRNWithFirebaseAuth>
+    );
+    expect(getByText('content')).toBeTruthy();
+  });
+});
+
 describe('AuthQueryCacheReset', () => {
   it('clears on sign-out and on a switch of account, and not on arriving', async () => {
     const queryClient = { clear: vi.fn() };

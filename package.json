@@ -56,7 +56,8 @@
     "react-native-localize": ">=3.0.0",
     "react-native-in-app-review": ">=4.4.2",
     "@sudobility/components-rn": "^1.0.164",
-    "@sudobility/native_modules_rn": "^0.0.1"
+    "@sudobility/native_modules_rn": "^0.0.1",
+    "@sudobility/auth_lib": ">=0.0.135"
   },
   "peerDependenciesMeta": {
     "firebase": {
@@ -78,6 +79,9 @@
       "optional": true
     },
     "react-native-in-app-review": {
+      "optional": true
+    },
+    "@sudobility/auth_lib": {
       "optional": true
     }
   },
