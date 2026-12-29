@@ -9,7 +9,7 @@ vi.mock('react-native-in-app-review', () => ({
   },
 }));
 
-vi.mock('../native/InAppReview', () => ({
+vi.mock('@sudobility/native_modules_rn', () => ({
   isNativeDesktopReviewAvailable: vi.fn(() => Promise.resolve(true)),
   requestNativeDesktopReview: vi.fn(() => Promise.resolve(true)),
 }));

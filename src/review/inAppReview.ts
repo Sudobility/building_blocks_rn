@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import {
   isNativeDesktopReviewAvailable,
   requestNativeDesktopReview,
-} from '../native/InAppReview';
+} from '@sudobility/native_modules_rn';
 
 const DEFAULT_STORAGE_PREFIX = '@sudobility.review_prompt';
 const DEFAULT_MIN_SUCCESS_COUNT = 3;

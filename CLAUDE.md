@@ -11,53 +11,61 @@ settings, legal/text), the theme system, i18n, toast, the app
 shell and layout primitives, consumed by downstream apps. Subscription screens
 now live in `@sudobility/subscription_pages_rn` — none ship here. BUSL-1.1, ESM
 (`"type": "module"`), Bun only (never npm). TS strict, bundler resolution,
-`@/*` → `./src/*`. Build output is `dist/` (JS + `.d.ts`) — git-ignored, built
-by `prepublishOnly`, and the only code consumers get (`files` ships no `src`).
+`@/*` → `./src/*`. Metro reads the **source** (`index.ts`, `firebase.ts`,
+`src/`) through each export's `react-native` condition; `dist/` (JS + `.d.ts`,
+git-ignored, built by `prepublishOnly`) gives the types and the non-RN
+condition. Apps add `./node_modules/@sudobility/building_blocks_rn/src/**/*.{ts,tsx}`
+to their Tailwind `content`.
 
-Lower-level primitives (`Button`, `Select`, `LoginView`/`LoginModal`, the
-sliders) are `@sudobility/components-rn`; build on those and never author a
-Tailwind class here (see the NativeWind note). Types and closed lists are
+Lower-level primitives (`Button`, `Select`, `LoginView`/`LoginModal`,
+`MasterDetailLayout`, the sliders) are `@sudobility/components-rn`; build on
+those. Types and closed lists are
 `@sudobility/types`; the palette is `@sudobility/design`.
 
 ## Mirror of `@sudobility/building_blocks` (web)
 
 This package is the web package's mirror: the same exports (under the same
 name, or the RN name below), the same props, the same sections in the same
-order with the same wording and states, the same data model. **Change the web
-component and this one together.** RN idioms are not divergences (`style` for
-`className`, `onPress` for `onClick`/`href`, a modal for a dropdown, a
+order with the same wording and states, the same data model, and the web's
+classes where an element has an RN equivalent. **Change the web component and
+this one together.** RN idioms are not divergences (a modal for a dropdown, a
 segmented control for a select, `Linking` for an anchor, safe-area handling).
+Exports use the **web names** (plan `ui.md`, decision 1); the RN names
+(`AppHeader`, `AppScreenLayout`, `AppTextScreen`, `SudobilityAppRN`,
+`SudobilityAppRNWithFirebaseAuth`) are deprecated aliases for one release
+(`src/web-names*.ts`).
 
 | Web | Here |
 |-----|------|
 | `LoginPage` | `LoginPage` |
-| `AppTextPage` + `TextPageContent`, `TextSection*`, `TextPageContact(Info)`, `GdprNotice` | `AppTextScreen` + the same types (`PageWrapper` → `ScreenWrapper`) |
+| `AppTextPage` + `TextPageContent`, `TextSection*`, `TextPageContact(Info)`, `GdprNotice` | `AppTextPage` (was `AppTextScreen`) + the same types (`PageWrapper` → `ScreenWrapper`) |
 | `AppearanceSettings`, `AppearanceSettingsTranslations`, `Theme`, `FontSize` | same names, same translation keys |
-| `GlobalSettingsPage` | **not built** — `SettingsListScreen` is only its navigation list |
+| `GlobalSettingsPage` | `GlobalSettingsPage` (no built-in Appearance icon; a section icon may be a `{size,color}` component or an element) |
+| `MasterDetailPage` | `MasterDetailPage` (components-rn `MasterDetailLayout`; the web's page config minus `layoutMode`) |
+| `AppBreadcrumbs`, `AppSitemapPage`, `AppFooterForHomePage`, `AppTopBarWithWallet` | same names, render nothing (`src/components/web-only`); `BreadcrumbsContext`, `useSetBreadcrumbs`, `useBreadcrumbsItems` as on web |
 | `EmptyState` | `EmptyState` (button optional here) |
 | `RequireSignIn`, `createRequireSignIn` | same (+ `signedOut` to draw the app's own signed-out screen) |
 | `AppFooter`, `getCopyrightYear`, `SystemStatusIndicatorProps` | same |
-| `AppTopBar` | `AppHeader` |
-| `AppTopBarWithFirebaseAuth` | `AppHeaderWithFirebaseAuth` |
+| `AppTopBar` | `AppTopBar` (was `AppHeader`) |
+| `AppTopBarWithFirebaseAuth` | `AppTopBarWithFirebaseAuth` (was `AppHeaderWithFirebaseAuth`) |
 | `AuthActionView`, `createAuthAction`, `AuthMenuItem`, `AuthActionProps` | same |
 | `LanguageSelector` | `LanguageSelector` (`LanguagePicker` = its full variant, earlier name) |
-| `AppShell`, `AppPageLayout`, `AppPageProps` | `AppShell`, `AppScreenLayout`, `PageConfig` (alias `AppPageProps`) |
+| `AppShell`, `AppPageLayout`, `AppPageProps` | `AppShell`, `AppPageLayout` (was `AppScreenLayout`), `PageConfig` (alias `AppPageProps`) |
 | `PageConfigContext`, `PageConfigProvider`, `usePageConfig`, `useSetPageConfig` | same |
-| `SudobilityApp` | `SudobilityAppRN` |
-| `SudobilityAppWithFirebaseAuth` (+ internal `AuthQueryCacheReset`) | `SudobilityAppRNWithFirebaseAuth`, `AuthQueryCacheReset` |
+| `SudobilityApp` | `SudobilityApp` (was `SudobilityAppRN`) |
+| `SudobilityAppWithFirebaseAuth` (+ internal `AuthQueryCacheReset`) | `SudobilityAppWithFirebaseAuth` (was `SudobilityAppRNWithFirebaseAuth`), `AuthQueryCacheReset` |
 | `ApiProvider`, `ApiContext`, `useApi`, `useApiSafe` | same value; the provider is handed its token (see below) |
 | `DEFAULT_LANGUAGES`, `RTL_LANGUAGES`, `isRTL`, `LanguageConfig` | same, entry for entry |
 | `initializeI18n`, `getI18n`, `i18n`, `I18nConfig` | same (`initializeI18nRN` is the earlier name); bundled `resources` for `loadPath` |
 | analytics / layout types (`AnalyticsTrackingParams`, `MaxWidth`, …) | same |
 
-**Web-only by nature, deliberately absent:** `AppBreadcrumbs` and the
-breadcrumbs context (a URL trail and share-this-URL; a stack's back button is
-the trail), `AppSitemapPage` (SEO), `AppFooterForHomePage` and
-`SocialLinksConfig` (the landing-page footer), `AppTopBarWithWallet` (needs the
-web-only `@sudobility/web3-components` dropdown), `LinkComponentProps` /
-`DefaultLinkComponent` (anchors and routers), `cn` (no classes are authored
-here), and in the app wrapper `HelmetProvider`, `RouterWrapper` and the
-route-based `PageTracker`.
+**Web-only by nature:** `AppBreadcrumbs` (a stack's back button is the trail),
+`AppSitemapPage` (SEO), `AppFooterForHomePage` (the landing-page footer) and
+`AppTopBarWithWallet` (needs the web-only `@sudobility/web3-components`) are
+exported but render nothing, so shared code can use them. Absent:
+`LinkComponentProps` / `DefaultLinkComponent` (anchors and routers), and in the
+app wrapper `HelmetProvider`, `RouterWrapper` and the route-based
+`PageTracker`.
 
 **Not mirrored yet** (each needs a dependency or design decision — do not
 half-build): `GlobalSettingsPage` and `MasterDetailPage` (on components-rn's
@@ -100,16 +108,22 @@ Split so apps that do not use Firebase never pull it in, enforced at the
 - **Dual hooks per context.** `useX()` throws when its provider is missing;
   `useXSafe()` returns `null` (e.g. `useTheme`/`useThemeSafe`,
   `useApi`/`useApiSafe`).
-- **Themed styling is `createThemedStyles(colors => …)`** (`src/utils/styles.ts`),
-  never bare `StyleSheet.create` — it memoizes per theme and recomputes on a
-  theme switch. Every component uses it. Inside a component read colours with
-  `useThemeColors()`, **never `useTheme()`**: `useTheme()` throws without a
-  `ThemeProvider`, and apps with a theme of their own do not mount one (see
-  "Following the host's theme").
+- **Styling is NativeWind `className` with the theme's semantic classes**
+  (`bg-background`, `text-foreground`, `text-muted-foreground`, `border-border`,
+  `bg-primary`, …), the web component's classes where they apply. Never a
+  palette class (`gray-600`) or `dark:` pair: the host's theme variables carry
+  light/dark. `style` only for what a class can't say (safe-area insets,
+  measured sizes, animation, hairlines, shadows/elevation). RN `Text` inherits
+  no colour: a `text-*` class on each `Text`. Icon colours via components-rn's
+  `useIconColor(token)`. `createThemedStyles` is deprecated and unused.
+  `webParity.test.ts` and `themeFollowing.test.tsx` enforce this.
+- **Sizes:** NativeWind's `inlineRem` defaults to 14, so `p-4` is 14pt unless
+  an app sets `inlineRem: 16` in its metro config (the same holds for
+  components-rn and the apps' own classes).
 - **Components take optional `onTrack` for analytics** and an optional
   `t(key, fallback)` for i18n, so they stay decoupled from i18next.
-- **Types mirror the web** adapted to RN: `style` not `className`, `onPress` not
-  `href`, icon props `{ size?, color? }` not CSS classes.
+- **Types mirror the web** adapted to RN: `onPress` not `href`, icon props
+  `{ size?, color? }` not CSS classes.
 - **Provider order in `SudobilityAppRN`** (outer→inner): `ErrorBoundary`,
   `SafeAreaProvider`, `I18nextProvider`, `ThemeProvider`, `QueryClientProvider`,
   `ToastProvider`, `AppProviders`, `Suspense` (when `LoadingFallback` is
@@ -130,17 +144,6 @@ Split so apps that do not use Firebase never pull it in, enforced at the
   per-platform sources: autolinking ignores `podspecPath` and takes
   `<folder>.podspec`, so a separate macOS spec beside it was picked for iOS.
   Taking a new version means a consumer must `pod install`.
-- **Author no Tailwind/NativeWind class here**, and never put `className` on a
-  core component (`View`, `Text`, `Pressable`, …). Apps load this package from
-  compiled `dist`, which calls `react/jsx-runtime` directly — NativeWind only
-  styles JSX the *app's* Babel compiles — so such a `className` is silently
-  ignored and the screen renders unstyled. A class may only be passed as a prop
-  to a `components-rn` component (that package is compiled from source), and
-  only a class that already occurs in components-rn's source, since apps'
-  Tailwind scans that package and not this one. `LoginPage` is the one place
-  that does it. Everything else is `style`. `webParity.test.ts` enforces both
-  halves. Do not switch this package to `"react-native": "src/…"` to get
-  `className`: it has native code and nine consumers.
 - **Sign-in is three parts, mirroring the web.** `LoginView` (components-rn) is
   the form; `LoginPage` (here) is that form on a full screen somebody
   *navigates to*; `LoginModal` (components-rn) is the same form interrupting a

@@ -16,11 +16,17 @@ const createMockComponent = (name: string) => {
   // react-dom proxies the style object and rejects RN's array styles
   // ("'set' on proxy: trap returned falsish"). Tests assert content, not style.
   //
+  // `className` (NativeWind) passes through as the DOM `class`, so a test can
+  // assert the classes a component draws with; a scroll view's
+  // `contentContainerClassName` becomes `data-content-container-class`.
+  //
   // What a test finds and presses things by is given its DOM spelling:
   // `onPress` is a click, `testID` a `data-testid`, the accessibility label and
   // role their ARIA attributes.
   const Component = ({
     style: _style,
+    contentContainerStyle: _contentContainerStyle,
+    contentContainerClassName,
     onPress,
     testID,
     accessibilityLabel,
@@ -32,6 +38,9 @@ const createMockComponent = (name: string) => {
       {
         ...props,
         ...(onPress ? { onClick: onPress } : {}),
+        ...(contentContainerClassName
+          ? { 'data-content-container-class': contentContainerClassName }
+          : {}),
         ...(testID ? { 'data-testid': testID } : {}),
         ...(accessibilityLabel ? { 'aria-label': accessibilityLabel } : {}),
         ...(accessibilityRole ? { role: accessibilityRole } : {}),

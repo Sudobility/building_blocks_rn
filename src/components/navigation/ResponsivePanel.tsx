@@ -19,7 +19,6 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
 import type { NavStore, NavBarSpec, ScreenEntry } from '@sudobility/navigation';
-import { useThemeColors } from '../../theme/ThemeContext';
 import { NavBarTitle } from './NavBarTitle';
 import { NavBarActions } from './NavBarActions';
 import { HeaderBackButton } from './HeaderBackButton';
@@ -70,7 +69,6 @@ export function ResponsivePanel({
   tabletBreakpoint = DEFAULT_TABLET_BREAKPOINT,
   panelWidth = DEFAULT_PANEL_WIDTH,
 }: ResponsivePanelProps) {
-  const colors = useThemeColors();
   const { width } = useWindowDimensions();
 
   // Bind the vanilla zustand store without importing zustand's React entry: the snapshot is the
@@ -101,8 +99,11 @@ export function ResponsivePanel({
   };
 
   const bar = spec.hidden ? null : (
-    <View style={[styles.bar, { borderBottomColor: colors.border }]}>
-      <View style={styles.barSide}>
+    <View
+      className='flex-row items-center min-h-12 px-2 border-border'
+      style={HAIRLINE_BOTTOM}
+    >
+      <View className='min-w-12 justify-center'>
         {showBack ? (
           <HeaderBackButton
             label={spec.back?.label}
@@ -111,7 +112,7 @@ export function ResponsivePanel({
           />
         ) : null}
       </View>
-      <View style={styles.barTitle}>
+      <View className='flex-1 items-center'>
         {renderTitle ? (
           renderTitle(spec)
         ) : spec.subtitle ? (
@@ -119,13 +120,13 @@ export function ResponsivePanel({
         ) : spec.title ? (
           <Text
             numberOfLines={1}
-            style={[styles.plainTitle, { color: colors.text }]}
+            className='text-base font-semibold text-foreground'
           >
             {spec.title}
           </Text>
         ) : null}
       </View>
-      <View style={styles.barSide}>
+      <View className='min-w-12 justify-center'>
         {renderActions ? (
           renderActions(spec)
         ) : (spec.actions ?? []).some(a => a.show !== false) ? (
@@ -138,7 +139,7 @@ export function ResponsivePanel({
   const content = (
     <>
       {bar}
-      <View style={styles.screen}>
+      <View className='flex-1'>
         {renderScreen ? renderScreen(entry!) : null}
       </View>
     </>
@@ -149,10 +150,7 @@ export function ResponsivePanel({
   if (!isTablet) {
     // Phone: the screen fills the whole window, edge to edge.
     return (
-      <View
-        testID='responsive-panel-full'
-        style={[styles.full, { backgroundColor: colors.background }]}
-      >
+      <View testID='responsive-panel-full' className='flex-1 bg-background'>
         {content}
       </View>
     );
@@ -162,29 +160,23 @@ export function ResponsivePanel({
   return (
     <View
       testID='responsive-panel-overlay'
-      style={[
-        styles.overlay,
-        { justifyContent: side === 'left' ? 'flex-start' : 'flex-end' },
-      ]}
+      className={`absolute inset-0 flex-row ${side === 'left' ? 'justify-start' : 'justify-end'}`}
     >
       <View
         testID='responsive-panel-scrim'
-        style={[styles.scrim, { backgroundColor: SCRIM_COLOR }]}
+        className='absolute inset-0'
+        style={{ backgroundColor: SCRIM_COLOR }}
         pointerEvents='none'
       />
       <View
         testID='responsive-panel-side'
-        style={[
-          styles.side,
-          {
-            width: panelWidth,
-            backgroundColor: colors.background,
-            ...(side === 'left'
-              ? { borderRightWidth: StyleSheet.hairlineWidth }
-              : { borderLeftWidth: StyleSheet.hairlineWidth }),
-            borderColor: colors.border,
-          },
-        ]}
+        className='h-full bg-background border-border'
+        style={{
+          width: panelWidth,
+          ...(side === 'left'
+            ? { borderRightWidth: StyleSheet.hairlineWidth }
+            : { borderLeftWidth: StyleSheet.hairlineWidth }),
+        }}
       >
         {content}
       </View>
@@ -192,20 +184,5 @@ export function ResponsivePanel({
   );
 }
 
-const styles = StyleSheet.create({
-  full: { flex: 1 },
-  overlay: { ...StyleSheet.absoluteFillObject, flexDirection: 'row' },
-  scrim: { ...StyleSheet.absoluteFillObject },
-  side: { height: '100%' },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 48,
-    paddingHorizontal: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  barSide: { minWidth: 48, justifyContent: 'center' },
-  barTitle: { flex: 1, alignItems: 'center' },
-  plainTitle: { fontSize: 16, fontWeight: '600' },
-  screen: { flex: 1 },
-});
+/** The bar's bottom border: a hairline, which no class draws. */
+const HAIRLINE_BOTTOM = { borderBottomWidth: StyleSheet.hairlineWidth };

@@ -17,7 +17,7 @@ import React, { type ComponentType } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { MenuItemConfig, LogoConfig, LanguageConfig } from '../../types';
-import { useThemeColors } from '../../theme/ThemeContext';
+import { useIconColor } from '@sudobility/components-rn';
 import {
   LanguageSelector,
   type LanguageSelectorProps,
@@ -60,18 +60,17 @@ export interface AppHeaderProps {
 }
 
 function LogoMark({ logo }: { logo: LogoConfig }) {
-  const colors = useThemeColors();
   return (
     <>
       {logo.source && (
         <Image
           source={logo.source}
-          style={styles.logoImage}
+          className='w-7 h-7'
           resizeMode='contain'
           accessibilityLabel={logo.alt || logo.appName}
         />
       )}
-      <Text style={[styles.appName, { color: colors.text }]}>
+      <Text className='text-lg font-semibold text-foreground'>
         {logo.appName}
       </Text>
     </>
@@ -93,26 +92,24 @@ export function AppHeader({
   ariaLabel = 'Main navigation',
   style,
 }: AppHeaderProps) {
-  const colors = useThemeColors();
+  const iconColor = useIconColor('mutedForeground');
   const showLanguageSelector = !hideLanguageSelector && !!onLanguageChange;
 
   return (
     <View
-      style={[
-        styles.container,
-        { backgroundColor: colors.card, borderBottomColor: colors.border },
-        style,
-      ]}
+      // The bottom border stays a hairline (no class draws one).
+      className='flex-row items-center justify-between px-4 py-3 bg-card border-border'
+      style={[{ borderBottomWidth: StyleSheet.hairlineWidth }, style]}
       accessibilityRole='header'
       accessibilityLabel={ariaLabel}
     >
-      <View style={styles.leftSection}>
+      <View className='flex-row items-center flex-1'>
         {renderLeft ? (
           renderLeft()
         ) : (
           <Pressable
             onPress={logo.onPress}
-            style={styles.logoContainer}
+            className='flex-row items-center gap-2'
             accessibilityRole='button'
             accessibilityLabel={logo.appName}
           >
@@ -122,10 +119,12 @@ export function AppHeader({
       </View>
 
       {renderCenterSection && (
-        <View style={styles.centerSection}>{renderCenterSection()}</View>
+        <View className='flex-1 items-center justify-center px-2'>
+          {renderCenterSection()}
+        </View>
       )}
 
-      <View style={styles.rightSection}>
+      <View className='flex-row items-center gap-2'>
         {menuItems
           ?.filter(item => item.show !== false)
           .map(item => {
@@ -134,14 +133,14 @@ export function AppHeader({
               <Pressable
                 key={item.id}
                 onPress={item.onPress}
-                style={styles.menuButton}
+                className='p-2 rounded-lg min-w-[44px] min-h-[44px] items-center justify-center'
                 accessibilityRole='button'
                 accessibilityLabel={item.label}
               >
                 {IconComponent ? (
-                  <IconComponent size={22} color={colors.textSecondary} />
+                  <IconComponent size={22} color={iconColor} />
                 ) : (
-                  <Text style={[styles.menuLabel, { color: colors.text }]}>
+                  <Text className='text-sm font-medium text-foreground'>
                     {item.label}
                   </Text>
                 )}
@@ -226,7 +225,7 @@ export function AppHeaderWithFirebaseAuth({
 
 function HeaderTitle({ logo }: { logo: LogoConfig }) {
   return (
-    <View style={styles.logoContainer}>
+    <View className='flex-row items-center gap-2'>
       <LogoMark logo={logo} />
     </View>
   );
@@ -244,65 +243,11 @@ export function createAppHeaderOptions(config: {
   return {
     headerTitle: () => <HeaderTitle logo={config.logo} />,
     headerRight: config.renderRight
-      ? () => <View style={styles.headerRightNav}>{config.renderRight!()}</View>
+      ? () => (
+          <View className='flex-row items-center gap-1 me-2'>
+            {config.renderRight!()}
+          </View>
+        )
       : undefined,
   };
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  centerSection: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  rightSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  logoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  logoImage: {
-    width: 28,
-    height: 28,
-  },
-  appName: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  menuButton: {
-    padding: 8,
-    borderRadius: 8,
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  menuLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  headerRightNav: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginEnd: 8,
-  },
-});

@@ -6,8 +6,14 @@
  */
 
 // App wrappers with Firebase auth
-export { SudobilityAppRNWithFirebaseAuth } from './src/app/SudobilityAppRNWithFirebaseAuth';
-export type { SudobilityAppRNWithFirebaseAuthProps } from './src/app/SudobilityAppRNWithFirebaseAuth';
+export {
+  SudobilityAppWithFirebaseAuth,
+  SudobilityAppRNWithFirebaseAuth,
+} from './src/web-names-firebase';
+export type {
+  SudobilityAppWithFirebaseAuthProps,
+  SudobilityAppRNWithFirebaseAuthProps,
+} from './src/web-names-firebase';
 
 // Query cache reset on a change of signed-in user (mounted by the wrapper
 // above when it is given a `queryClient`; usable on its own in an app that

@@ -22,7 +22,6 @@ import type {
   TextPageContent,
   TextSection,
 } from '../../types';
-import { createThemedStyles } from '../../utils/styles';
 import { renderInlineHtml } from '../../utils/inline-html';
 import { useIsRTL } from '../../hooks/useRTL';
 
@@ -72,8 +71,19 @@ function openUrl(url: string) {
   Promise.resolve(Linking.openURL(url)).catch(() => {});
 }
 
+/** The web's link: the theme's primary, underlined. */
+const LINK = 'text-primary underline';
+
+/** The web's body text: foreground, relaxed leading. */
+const BODY = 'text-base leading-relaxed text-foreground';
+
+/** The web's h2: bold, 32 above and 16 below. */
+const SECTION_HEADING = 'text-2xl font-bold text-foreground mt-8 mb-4';
+
+/** The GDPR notice's text: the info colour, as the web's `ui.text.info`. */
+const GDPR_TEXT = 'text-base font-medium text-info';
+
 interface TextParts {
-  styles: ReturnType<typeof useStyles>;
   isRTL: boolean;
   onLinkPress: (url: string) => void;
 }
@@ -89,17 +99,14 @@ function Paragraph({
   parts: TextParts;
   tight?: boolean;
 }) {
-  const { styles, isRTL, onLinkPress } = parts;
+  const { isRTL, onLinkPress } = parts;
   return (
     <Text
-      style={[
-        styles.paragraph,
-        tight && styles.paragraphTight,
-        isRTL && rtlStyles.text,
-      ]}
+      className={`${BODY} ${tight ? 'mb-4' : 'mb-6'}`}
+      style={isRTL ? rtlStyles.text : undefined}
     >
       {html
-        ? renderInlineHtml(children, { linkStyle: styles.link, onLinkPress })
+        ? renderInlineHtml(children, { linkClassName: LINK, onLinkPress })
         : children}
     </Text>
   );
@@ -107,14 +114,17 @@ function Paragraph({
 
 /** A bulleted list. Items are inline HTML, as on the web. */
 function List({ items, parts }: { items: string[]; parts: TextParts }) {
-  const { styles, isRTL, onLinkPress } = parts;
+  const { isRTL, onLinkPress } = parts;
   return (
-    <View style={styles.list} accessibilityRole='list'>
+    <View className='mb-6 gap-1' accessibilityRole='list'>
       {items.map((item, index) => (
-        <View key={index} style={styles.listItem}>
-          <Text style={styles.bullet}>{'•'}</Text>
-          <Text style={[styles.listItemText, isRTL && rtlStyles.text]}>
-            {renderInlineHtml(item, { linkStyle: styles.link, onLinkPress })}
+        <View key={index} className='flex-row'>
+          <Text className={`${BODY} me-2`}>{'•'}</Text>
+          <Text
+            className={`${BODY} flex-1`}
+            style={isRTL ? rtlStyles.text : undefined}
+          >
+            {renderInlineHtml(item, { linkClassName: LINK, onLinkPress })}
           </Text>
         </View>
       ))}
@@ -129,7 +139,7 @@ function SectionBody({
   section: TextSection;
   parts: TextParts;
 }) {
-  const { styles, isRTL } = parts;
+  const { isRTL } = parts;
   const loose = section as LooseSection;
 
   if (Array.isArray(loose.subsections)) {
@@ -139,7 +149,8 @@ function SectionBody({
         {loose.subsections.map((subsection, index) => (
           <React.Fragment key={index}>
             <Text
-              style={[styles.subsectionHeading, isRTL && rtlStyles.text]}
+              className='text-xl font-semibold text-foreground mt-6 mb-3'
+              style={isRTL ? rtlStyles.text : undefined}
               accessibilityRole='header'
             >
               {subsection.title}
@@ -191,10 +202,10 @@ function ContactInfo({
   info: TextPageContactInfo | string;
   parts: TextParts;
 }) {
-  const { styles, isRTL, onLinkPress } = parts;
+  const { isRTL, onLinkPress } = parts;
   const link = (label: string, url: string) => (
     <Text
-      style={styles.link}
+      className={LINK}
       accessibilityRole='link'
       onPress={() => onLinkPress(url)}
     >
@@ -203,8 +214,8 @@ function ContactInfo({
   );
 
   return (
-    <View style={styles.contactPanel}>
-      <Text style={[styles.contactText, isRTL && rtlStyles.text]}>
+    <View className='bg-muted p-4 rounded-lg'>
+      <Text className={BODY} style={isRTL ? rtlStyles.text : undefined}>
         {typeof info === 'string' ? (
           info
         ) : (
@@ -234,26 +245,30 @@ function GdprPanel({
   dpoEmail?: string;
   parts: TextParts;
 }) {
-  const { styles, isRTL, onLinkPress } = parts;
+  const { isRTL, onLinkPress } = parts;
+  const rtl = isRTL ? rtlStyles.text : undefined;
   return (
-    <View style={styles.gdprPanel}>
+    <View className='mt-8 p-4 rounded-lg border border-info/30 bg-info/10'>
       {typeof notice === 'string' ? (
-        <Text style={[styles.gdprText, isRTL && rtlStyles.text]}>{notice}</Text>
+        <Text className={GDPR_TEXT} style={rtl}>
+          {notice}
+        </Text>
       ) : (
         <>
           <Text
-            style={[styles.gdprTitle, isRTL && rtlStyles.text]}
+            className='text-lg font-semibold text-info mb-2'
+            style={rtl}
             accessibilityRole='header'
           >
             {notice.title}
           </Text>
-          <Text style={[styles.gdprText, isRTL && rtlStyles.text]}>
+          <Text className={GDPR_TEXT} style={rtl}>
             {notice.content}
             {dpoEmail ? (
               <>
                 {' '}
                 <Text
-                  style={styles.link}
+                  className={LINK}
                   accessibilityRole='link'
                   onPress={() => onLinkPress(`mailto:${dpoEmail}`)}
                 >
@@ -310,15 +325,16 @@ export function AppTextScreen({
   style,
   onLinkPress = openUrl,
 }: AppTextScreenProps) {
-  const styles = useStyles();
   const isRTL = useIsRTL();
-  const parts: TextParts = { styles, isRTL, onLinkPress };
+  const rtl = isRTL ? rtlStyles.text : undefined;
+  const parts: TextParts = { isRTL, onLinkPress };
   const contact = text.contact;
 
   const content = (
-    <View style={[styles.container, style]}>
+    <View className='p-4' style={style}>
       <Text
-        style={[styles.title, isRTL && rtlStyles.text]}
+        className='text-4xl font-bold text-foreground mb-8'
+        style={rtl}
         accessibilityRole='header'
       >
         {text.title}
@@ -334,7 +350,8 @@ export function AppTextScreen({
       {text.sections.map((section, index) => (
         <React.Fragment key={index}>
           <Text
-            style={[styles.sectionHeading, isRTL && rtlStyles.text]}
+            className={SECTION_HEADING}
+            style={rtl}
             accessibilityRole='header'
           >
             {section.title}
@@ -347,7 +364,8 @@ export function AppTextScreen({
       {contact ? (
         <>
           <Text
-            style={[styles.sectionHeading, isRTL && rtlStyles.text]}
+            className={SECTION_HEADING}
+            style={rtl}
             accessibilityRole='header'
           >
             {contact.title}
@@ -380,7 +398,7 @@ export function AppTextScreen({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
+      contentContainerClassName='grow'
       // Full-bleed, with the safe area as scroll insets.
       contentInsetAdjustmentBehavior='automatic'
     >
@@ -388,103 +406,3 @@ export function AppTextScreen({
     </ScrollView>
   );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  scrollContent: {
-    flexGrow: 1,
-  },
-  container: {
-    padding: 16,
-  },
-  // The web's h1: bold, 32px below.
-  title: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 32,
-  },
-  // The web's h2: bold, 32px above and 16px below.
-  sectionHeading: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: 32,
-    marginBottom: 16,
-  },
-  // The web's h3: semibold, 24px above and 12px below.
-  subsectionHeading: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '600',
-    color: colors.text,
-    marginTop: 24,
-    marginBottom: 12,
-  },
-  // The web's body text: foreground, relaxed leading, 24px below.
-  paragraph: {
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.text,
-    marginBottom: 24,
-  },
-  // A list's description sits closer to its list.
-  paragraphTight: {
-    marginBottom: 16,
-  },
-  list: {
-    marginBottom: 24,
-    gap: 4,
-  },
-  listItem: {
-    flexDirection: 'row',
-  },
-  bullet: {
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.text,
-    marginEnd: 8,
-  },
-  listItemText: {
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.text,
-    flex: 1,
-  },
-  link: {
-    color: colors.primary,
-    textDecorationLine: 'underline',
-  },
-  contactPanel: {
-    padding: 16,
-    backgroundColor: colors.surfaceSecondary,
-    borderRadius: 8,
-  },
-  contactText: {
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.text,
-  },
-  gdprPanel: {
-    marginTop: 32,
-    padding: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.infoBorder,
-    backgroundColor: colors.infoBg,
-  },
-  gdprTitle: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '600',
-    color: colors.info,
-    marginBottom: 8,
-  },
-  gdprText: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '500',
-    color: colors.info,
-  },
-}));

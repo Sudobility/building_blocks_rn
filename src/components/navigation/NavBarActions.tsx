@@ -4,9 +4,9 @@
  * `{ size, color }` contract as `AppHeader`'s menu items); an action with no resolvable icon shows
  * its label. Used by `useNavBar` as `headerRight`.
  */
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
+import { useIconColor } from '@sudobility/components-rn';
 import type { NavAction } from '@sudobility/navigation';
-import { useThemeColors } from '../../theme/ThemeContext';
 import type { NavIconMap } from './types';
 
 export function NavBarActions({
@@ -16,10 +16,10 @@ export function NavBarActions({
   actions: NavAction[];
   icons?: NavIconMap;
 }) {
-  const colors = useThemeColors();
+  const iconColor = useIconColor('mutedForeground');
   const visible = actions.filter(a => a.show !== false);
   return (
-    <View style={styles.row}>
+    <View className='flex-row items-center gap-1 me-2'>
       {visible.map(a => {
         const Icon = a.iconName ? icons?.[a.iconName] : undefined;
         return (
@@ -29,14 +29,12 @@ export function NavBarActions({
             disabled={a.disabled}
             accessibilityRole='button'
             accessibilityLabel={a.label}
-            style={[styles.btn, a.disabled ? styles.disabled : null]}
+            className={a.disabled ? 'p-1.5 opacity-40' : 'p-1.5'}
           >
             {Icon ? (
-              <Icon size={22} color={colors.textSecondary} />
+              <Icon size={22} color={iconColor} />
             ) : (
-              <Text style={[styles.label, { color: colors.text }]}>
-                {a.label}
-              </Text>
+              <Text className='text-sm text-foreground'>{a.label}</Text>
             )}
           </Pressable>
         );
@@ -44,10 +42,3 @@ export function NavBarActions({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, marginEnd: 8 },
-  btn: { padding: 6 },
-  disabled: { opacity: 0.4 },
-  label: { fontSize: 14 },
-});

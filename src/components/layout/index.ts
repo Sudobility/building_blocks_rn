@@ -11,3 +11,9 @@ export {
   type AppPageProps,
   type PageConfigContextValue,
 } from './PageConfig';
+export {
+  renderTopBar,
+  renderFooter,
+  type TopBarConfig,
+  type FooterConfig,
+} from './shell-config';

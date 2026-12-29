@@ -14,8 +14,7 @@
  * ```
  */
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors } from '@sudobility/design';
+import { View, Text, Pressable } from 'react-native';
 
 export interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -69,23 +68,27 @@ export class ErrorBoundary extends React.Component<
 
       return (
         <View
-          style={styles.container}
+          className='flex-1 justify-center items-center p-6 bg-background'
           accessibilityRole='summary'
           accessibilityLabel='An error has occurred'
         >
-          <Text style={styles.title}>Oops!</Text>
-          <Text style={styles.message}>
+          <Text className='text-2xl font-bold text-foreground mb-2'>Oops!</Text>
+          <Text className='text-base text-muted-foreground text-center mb-3'>
             {this.props.fallbackMessage ??
               'Something went wrong. Please try again.'}
           </Text>
-          <Text style={styles.errorDetail}>{this.state.error.message}</Text>
+          <Text className='text-sm text-muted-foreground text-center mb-6 px-4'>
+            {this.state.error.message}
+          </Text>
           <Pressable
-            style={styles.retryButton}
+            className='bg-primary rounded-lg py-3 px-6 min-h-[44px] justify-center items-center'
             onPress={this.resetError}
             accessibilityRole='button'
             accessibilityLabel='Try again'
           >
-            <Text style={styles.retryButtonText}>Try Again</Text>
+            <Text className='text-base font-semibold text-primary-foreground'>
+              Try Again
+            </Text>
           </Pressable>
         </View>
       );
@@ -94,46 +97,3 @@ export class ErrorBoundary extends React.Component<
     return this.props.children;
   }
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-    backgroundColor: colors.raw.neutral[50],
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.raw.neutral[900],
-    marginBottom: 8,
-  },
-  message: {
-    fontSize: 16,
-    color: colors.raw.neutral[600],
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  errorDetail: {
-    fontSize: 13,
-    color: colors.raw.neutral[400],
-    textAlign: 'center',
-    marginBottom: 24,
-    paddingHorizontal: 16,
-  },
-  retryButton: {
-    backgroundColor: colors.raw.blue[600],
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    minHeight: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  retryButtonText: {
-    color: colors.raw.neutral[0],
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});

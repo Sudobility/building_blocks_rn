@@ -4,8 +4,7 @@
  * Used by `useNavBar` as `headerTitle` when a `subtitle` is present (a plain `title` string is
  * handed straight to the native bar instead).
  */
-import { View, Text, StyleSheet } from 'react-native';
-import { useThemeColors } from '../../theme/ThemeContext';
+import { View, Text } from 'react-native';
 
 export function NavBarTitle({
   title,
@@ -14,28 +13,21 @@ export function NavBarTitle({
   title?: string;
   subtitle?: string;
 }) {
-  const colors = useThemeColors();
   return (
-    <View style={styles.wrap}>
+    <View className='items-center max-w-60'>
       {title ? (
-        <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>
+        <Text
+          numberOfLines={1}
+          className='text-base font-semibold text-foreground'
+        >
           {title}
         </Text>
       ) : null}
       {subtitle ? (
-        <Text
-          numberOfLines={1}
-          style={[styles.subtitle, { color: colors.textSecondary }]}
-        >
+        <Text numberOfLines={1} className='text-xs text-muted-foreground'>
           {subtitle}
         </Text>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', maxWidth: 240 },
-  title: { fontSize: 16, fontWeight: '600' },
-  subtitle: { fontSize: 12 },
-});

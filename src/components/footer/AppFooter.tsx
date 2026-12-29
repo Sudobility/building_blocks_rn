@@ -17,7 +17,6 @@ import type {
   AnalyticsTrackingParams,
   StatusIndicatorConfig,
 } from '../../types';
-import { createThemedStyles } from '../../utils/styles';
 
 /**
  * Props the injected status indicator component is given — the web's
@@ -87,7 +86,6 @@ export function AppFooter({
   style,
   onTrack,
 }: AppFooterProps) {
-  const styles = useStyles();
   const year = copyrightYear || getCopyrightYear();
 
   const handleLinkPress = (link: FooterLinkItem) => {
@@ -112,14 +110,20 @@ export function AppFooter({
   };
 
   return (
-    <View style={[styles.container, style]} accessibilityLabel='App footer'>
-      <View style={styles.topRow}>
-        {version && <Text style={styles.versionText}>v{version}</Text>}
-        <Text style={styles.copyrightText}>
+    <View
+      className='px-4 py-3 border-t border-border bg-card'
+      style={style}
+      accessibilityLabel='App footer'
+    >
+      <View className='flex-row flex-wrap items-center justify-center gap-2'>
+        {version && (
+          <Text className='text-xs text-muted-foreground'>v{version}</Text>
+        )}
+        <Text className='text-xs text-muted-foreground text-center'>
           {`\u00A9 ${year} `}
           {companyUrl ? (
             <Text
-              style={styles.companyLink}
+              className='text-primary underline'
               onPress={handleCompanyPress}
               accessibilityRole='link'
             >
@@ -143,16 +147,25 @@ export function AppFooter({
       </View>
 
       {links.length > 0 && (
-        <View style={styles.linksRow} accessibilityRole='list'>
+        <View
+          className='flex-row flex-wrap items-center justify-center mt-2 gap-2'
+          accessibilityRole='list'
+        >
           {links.map((link, index) => (
             <React.Fragment key={link.url || link.label || index}>
-              {index > 0 && <Text style={styles.separator}>{'\u00B7'}</Text>}
+              {index > 0 && (
+                <Text className='text-xs text-muted-foreground'>
+                  {'\u00B7'}
+                </Text>
+              )}
               <Pressable
                 onPress={() => handleLinkPress(link)}
                 accessibilityRole='link'
                 accessibilityLabel={link.label}
               >
-                <Text style={styles.linkText}>{link.label}</Text>
+                <Text className='text-xs text-muted-foreground'>
+                  {link.label}
+                </Text>
               </Pressable>
             </React.Fragment>
           ))}
@@ -161,49 +174,3 @@ export function AppFooter({
     </View>
   );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  container: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  versionText: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  copyrightText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  companyLink: {
-    color: colors.primary,
-    textDecorationLine: 'underline',
-  },
-  linksRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  separator: {
-    color: colors.textMuted,
-    fontSize: 12,
-  },
-  linkText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
-}));

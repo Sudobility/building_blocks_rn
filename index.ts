@@ -8,10 +8,43 @@ export * from './src/components/settings';
 export * from './src/components/pages';
 export * from './src/components/empty-state';
 export * from './src/components/auth';
+export * from './src/components/web-only';
+export { MasterDetailPage } from './src/components/layout/MasterDetailPage';
+export type { MasterDetailPageProps } from './src/components/layout/MasterDetailPage';
+export { GlobalSettingsPage } from './src/components/settings/GlobalSettingsPage';
+export type {
+  GlobalSettingsPageProps,
+  GlobalSettingsPageTranslations,
+  GlobalSettingsSectionConfig,
+} from './src/components/settings/GlobalSettingsPage';
 
-// App wrapper without auth dependency
-export { SudobilityAppRN } from './src/app/SudobilityAppRN';
-export type { SudobilityAppRNProps } from './src/app/SudobilityAppRN';
+// Web names (decision 1), and the React Native names as deprecated aliases.
+// Explicit re-exports win over the `export *` above, so the old names carry
+// the deprecation.
+export {
+  AppTopBar,
+  AppTopBarWithFirebaseAuth,
+  AppPageLayout,
+  AppTextPage,
+  SudobilityApp,
+  AppHeader,
+  AppHeaderWithFirebaseAuth,
+  AppScreenLayout,
+  AppTextScreen,
+  SudobilityAppRN,
+} from './src/web-names';
+export type {
+  AppTopBarProps,
+  AppTopBarWithFirebaseAuthProps,
+  AppPageLayoutProps,
+  AppTextPageProps,
+  SudobilityAppProps,
+  AppHeaderProps,
+  AppHeaderWithFirebaseAuthProps,
+  AppScreenLayoutProps,
+  AppTextScreenProps,
+  SudobilityAppRNProps,
+} from './src/web-names';
 
 // SafeSubscriptionContext moved to @sudobility/subscription_pages_rn so this
 // package keeps no subscription code (RN mirror of the web building_blocks /
@@ -76,13 +109,14 @@ export {
 } from './src/i18n';
 export type { I18nConfig } from './src/i18n';
 
-// Native modules (desktop only)
+// Native modules (desktop only), from @sudobility/native_modules_rn, which
+// apps depend on directly so autolinking links it.
 export {
   WebAuth,
   authenticate as webAuthAuthenticate,
   generateCodeVerifier as webAuthGenerateCodeVerifier,
   sha256Base64Url as webAuthSha256Base64Url,
-} from './src/native/WebAuth';
+} from '@sudobility/native_modules_rn';
 
 // Review prompts
 export {

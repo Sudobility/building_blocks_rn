@@ -155,6 +155,8 @@ export function inlineHtmlToText(html: string): string {
 export interface RenderInlineHtmlOptions {
   /** Style for `<a>` */
   linkStyle?: StyleProp<TextStyle>;
+  /** NativeWind classes for `<a>` (e.g. `text-primary underline`) */
+  linkClassName?: string;
   /** Called with the address when a link is pressed */
   onLinkPress?: (href: string) => void;
 }
@@ -179,6 +181,7 @@ function renderNodes(
       return href ? (
         <Text
           key={key}
+          className={options.linkClassName}
           style={options.linkStyle}
           accessibilityRole='link'
           onPress={() => options.onLinkPress?.(href)}

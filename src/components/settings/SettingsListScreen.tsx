@@ -13,7 +13,7 @@ import type {
   SettingsSectionConfig,
   AnalyticsTrackingParams,
 } from '../../types';
-import { createThemedStyles } from '../../utils/styles';
+import { useIconColor } from '@sudobility/components-rn';
 import { useRTLTextStyle } from '../../hooks/useRTL';
 
 export interface SettingsListScreenProps {
@@ -36,7 +36,7 @@ export function SettingsListScreen({
   style,
   onTrack,
 }: SettingsListScreenProps) {
-  const styles = useStyles();
+  const iconColor = useIconColor('primary');
   const rtlText = useRTLTextStyle();
 
   const handlePress = (section: SettingsSectionConfig) => {
@@ -51,44 +51,57 @@ export function SettingsListScreen({
 
   return (
     <ScrollView
-      style={[styles.container, style]}
-      contentContainerStyle={styles.content}
+      className='flex-1 bg-background'
+      style={style}
+      contentContainerClassName='p-4'
     >
-      <Text style={[styles.title, rtlText]} accessibilityRole='header'>
+      <Text
+        className='text-3xl font-bold text-foreground mb-5'
+        style={rtlText}
+        accessibilityRole='header'
+      >
         {title}
       </Text>
 
-      <View style={styles.sectionList} accessibilityRole='list'>
+      <View
+        className='bg-card rounded-xl overflow-hidden'
+        accessibilityRole='list'
+      >
         {sections.map((section, index) => {
           const IconComponent = section.icon;
           return (
             <Pressable
               key={section.id}
-              style={[
-                styles.sectionRow,
-                index < sections.length - 1 && styles.sectionRowBorder,
-              ]}
+              className={`flex-row items-center p-4 min-h-14${index < sections.length - 1 ? ' border-b border-border' : ''}`}
               onPress={() => handlePress(section)}
               accessibilityRole='button'
               accessibilityLabel={`${section.label}${section.description ? `, ${section.description}` : ''}`}
               accessibilityHint={`Opens ${section.label} settings`}
             >
               {IconComponent && (
-                <View style={styles.iconContainer}>
-                  <IconComponent size={20} color={styles.iconColor.color} />
+                <View className='w-8 h-8 rounded-lg bg-muted items-center justify-center me-3'>
+                  <IconComponent size={20} color={iconColor} />
                 </View>
               )}
-              <View style={styles.sectionInfo}>
-                <Text style={[styles.sectionLabel, rtlText]}>
+              <View className='flex-1 items-start'>
+                <Text
+                  className='text-base font-medium text-foreground'
+                  style={rtlText}
+                >
                   {section.label}
                 </Text>
                 {section.description && (
-                  <Text style={[styles.sectionDescription, rtlText]}>
+                  <Text
+                    className='text-sm text-muted-foreground mt-0.5'
+                    style={rtlText}
+                  >
                     {section.description}
                   </Text>
                 )}
               </View>
-              <Text style={styles.chevron}>{'\u203A'}</Text>
+              <Text className='text-2xl text-muted-foreground ms-2'>
+                {'\u203A'}
+              </Text>
             </Pressable>
           );
         })}
@@ -96,65 +109,3 @@ export function SettingsListScreen({
     </ScrollView>
   );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: 20,
-  },
-  sectionList: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  sectionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    minHeight: 56,
-  },
-  sectionRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  iconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: colors.surfaceSecondary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginEnd: 12,
-  },
-  iconColor: {
-    color: colors.primary,
-  },
-  sectionInfo: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  sectionLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  sectionDescription: {
-    fontSize: 13,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  chevron: {
-    fontSize: 22,
-    color: colors.textMuted,
-    marginStart: 8,
-  },
-}));

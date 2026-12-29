@@ -30,7 +30,6 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { useRTLTextStyle } from '../../hooks/useRTL';
 import type { LanguageConfig } from '../../constants/languages';
 import { DEFAULT_LANGUAGES } from '../../constants/languages';
-import { createThemedStyles } from '../../utils/styles';
 
 export interface LanguageSelectorProps {
   /** Available languages (defaults to the built-in languages) */
@@ -69,7 +68,6 @@ function LanguageSelectorView({
   doneLabel = 'Done',
   style,
 }: LanguageSelectorProps & { variant: 'compact' | 'full' }) {
-  const styles = useStyles();
   const rtlText = useRTLTextStyle();
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -97,25 +95,36 @@ function LanguageSelectorView({
   return (
     <View style={style}>
       {!compact && label ? (
-        <Text style={[styles.label, rtlText]}>{label}</Text>
+        <Text
+          className='text-sm font-medium text-muted-foreground mb-2'
+          style={rtlText}
+        >
+          {label}
+        </Text>
       ) : null}
 
       <Pressable
-        style={compact ? styles.compactTrigger : styles.trigger}
+        className={
+          compact
+            ? 'flex-row items-center self-start gap-2 px-3 py-2 rounded-lg min-h-[44px]'
+            : 'flex-row items-center justify-between px-3 py-3 bg-card rounded-lg border border-border min-h-[44px]'
+        }
         onPress={() => setModalVisible(true)}
         accessibilityRole='button'
         accessibilityLabel={`${label ?? 'Select language'}: ${currentLang?.name ?? currentLanguage}`}
       >
-        <Text style={[styles.triggerText, rtlText]}>
+        <Text className='text-base text-foreground' style={rtlText}>
           {currentLang
             ? `${currentLang.flag} ${currentLang.name}`
             : currentLanguage}
         </Text>
-        <Text style={styles.chevron}>{'\u25BC'}</Text>
+        <Text className='text-xs text-muted-foreground'>{'\u25BC'}</Text>
       </Pressable>
 
       {!compact && helperText ? (
-        <Text style={[styles.helperText, rtlText]}>{helperText}</Text>
+        <Text className='text-xs text-muted-foreground mt-2' style={rtlText}>
+          {helperText}
+        </Text>
       ) : null}
 
       <Modal
@@ -124,50 +133,63 @@ function LanguageSelectorView({
         presentationStyle='pageSheet'
         onRequestClose={() => setModalVisible(false)}
       >
-        <SafeAreaView style={styles.modal}>
-          <View style={styles.modalHeader}>
-            <Text
-              style={[styles.modalTitle, rtlText]}
-              accessibilityRole='header'
-            >
-              {title}
-            </Text>
-            <Pressable
-              onPress={() => setModalVisible(false)}
-              accessibilityRole='button'
-              accessibilityLabel={doneLabel}
-            >
-              <Text style={styles.closeButton}>{doneLabel}</Text>
-            </Pressable>
-          </View>
-
-          <FlatList
-            data={sortedLanguages}
-            keyExtractor={item => item.code}
-            accessibilityLabel='Languages'
-            renderItem={({ item }) => (
-              <Pressable
-                style={[
-                  styles.languageRow,
-                  item.code === currentLanguage && styles.languageRowActive,
-                ]}
-                onPress={() => handleSelect(item.code)}
-                accessibilityRole='radio'
-                accessibilityState={{
-                  selected: item.code === currentLanguage,
-                }}
-                accessibilityLabel={item.name}
+        <View className='flex-1 bg-background'>
+          {/* React Native's own SafeAreaView takes no className: the fill is
+              on the View around it. */}
+          <SafeAreaView style={FILL}>
+            <View className='flex-row items-center justify-between px-4 py-3 border-b border-border'>
+              <Text
+                className='text-lg font-semibold text-foreground'
+                style={rtlText}
+                accessibilityRole='header'
               >
-                <Text style={styles.flag}>{item.flag}</Text>
-                <Text style={[styles.languageName, rtlText]}>{item.name}</Text>
-                {item.code === currentLanguage && (
-                  <Text style={styles.checkmark}>{'\u2713'}</Text>
-                )}
+                {title}
+              </Text>
+              <Pressable
+                onPress={() => setModalVisible(false)}
+                accessibilityRole='button'
+                accessibilityLabel={doneLabel}
+              >
+                <Text className='text-base font-semibold text-primary'>
+                  {doneLabel}
+                </Text>
               </Pressable>
-            )}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-          />
-        </SafeAreaView>
+            </View>
+
+            <FlatList
+              data={sortedLanguages}
+              keyExtractor={item => item.code}
+              accessibilityLabel='Languages'
+              renderItem={({ item }) => (
+                <Pressable
+                  className={`flex-row items-center px-4 py-3.5 min-h-12${item.code === currentLanguage ? ' bg-muted' : ''}`}
+                  onPress={() => handleSelect(item.code)}
+                  accessibilityRole='radio'
+                  accessibilityState={{
+                    selected: item.code === currentLanguage,
+                  }}
+                  accessibilityLabel={item.name}
+                >
+                  <Text className='text-xl me-3'>{item.flag}</Text>
+                  <Text
+                    className='flex-1 text-base text-foreground'
+                    style={rtlText}
+                  >
+                    {item.name}
+                  </Text>
+                  {item.code === currentLanguage && (
+                    <Text className='text-lg font-semibold text-primary'>
+                      {'\u2713'}
+                    </Text>
+                  )}
+                </Pressable>
+              )}
+              ItemSeparatorComponent={() => (
+                <View className='h-px bg-border ms-12' />
+              )}
+            />
+          </SafeAreaView>
+        </View>
       </Modal>
     </View>
   );
@@ -219,98 +241,4 @@ export function LanguagePicker(props: LanguagePickerProps) {
   return <LanguageSelectorView {...props} variant='full' />;
 }
 
-const useStyles = createThemedStyles(colors => ({
-  label: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    marginBottom: 8,
-  },
-  compactTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    minHeight: 44,
-  },
-  helperText: {
-    fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 8,
-  },
-  trigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 44,
-  },
-  triggerText: {
-    fontSize: 16,
-    color: colors.text,
-  },
-  chevron: {
-    fontSize: 10,
-    color: colors.textMuted,
-  },
-  modal: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  closeButton: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-  languageRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    minHeight: 48,
-  },
-  languageRowActive: {
-    backgroundColor: colors.surfaceSecondary,
-  },
-  flag: {
-    fontSize: 20,
-    marginEnd: 12,
-  },
-  languageName: {
-    fontSize: 16,
-    color: colors.text,
-    flex: 1,
-  },
-  checkmark: {
-    fontSize: 18,
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  separator: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginStart: 48,
-  },
-}));
+const FILL = { flex: 1 } as const;

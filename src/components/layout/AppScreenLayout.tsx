@@ -6,19 +6,37 @@
  * slots, scrollable (default) or fixed content mode, and the web's page
  * options: the content's max width, its padding, and the background variant.
  */
+import {
+  renderFooter,
+  renderTopBar,
+  type FooterConfig,
+  type TopBarConfig,
+} from './shell-config';
+import type { PageConfig } from './PageConfig';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BackgroundVariant, ContentPadding, MaxWidth } from '../../types';
-import { createThemedStyles } from '../../utils/styles';
 
 export interface AppScreenLayoutProps {
   children: React.ReactNode;
-  /** Optional header component (rendered above scroll content) */
+  /**
+   * The top bar, as the web configures it (`{ variant: 'base' | 'firebase' |
+   * 'wallet', ...props }`), drawn above the content. Wins over `header`.
+   */
+  topBar?: TopBarConfig;
+  /** A ready-made header node, drawn above the content (RN's earlier form). */
   header?: React.ReactNode;
-  /** Optional footer component (rendered below scroll content) */
-  footer?: React.ReactNode;
+  /**
+   * The footer: the web's config (`{ variant: 'compact' | 'full', ...props }`)
+   * or a ready-made node, drawn below the content.
+   */
+  footer?: FooterConfig | React.ReactNode;
+  /** The web's breadcrumbs: a stack's back button is the trail; ignored. */
+  breadcrumbs?: unknown;
+  /** Page settings (the web's `page`); the props below win over it. */
+  page?: PageConfig;
   /** Whether to wrap content in a ScrollView (default: true) */
   scrollable?: boolean;
   /**
@@ -40,57 +58,62 @@ export interface AppScreenLayoutProps {
   contentStyle?: StyleProp<ViewStyle>;
 }
 
-/** The web's `max-w-*` widths, in logical pixels. */
-const maxWidthMap: Record<MaxWidth, number | undefined> = {
-  sm: 384,
-  md: 448,
-  lg: 512,
-  xl: 576,
-  '2xl': 672,
-  '4xl': 896,
-  '5xl': 1024,
-  '7xl': 1280,
-  full: undefined,
+/** The web's `max-w-*` classes. */
+const maxWidthClasses: Record<MaxWidth, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+  '4xl': 'max-w-4xl',
+  '5xl': 'max-w-5xl',
+  '7xl': 'max-w-7xl',
+  full: 'max-w-full',
 };
 
 /**
- * The web's content padding: 16 at the sides for every size but 'none'
- * (`px-4`), and 24 / 32 / 48 above and below (`py-6` / `py-8` / `py-12`).
+ * The web's content padding, without its `sm:px-6` (a window breakpoint, not
+ * a phone's): 16 at the sides for every size but 'none', and 24 / 32 / 48
+ * above and below.
  */
-const paddingMap: Record<
-  ContentPadding,
-  { paddingHorizontal: number; paddingVertical: number }
-> = {
-  none: { paddingHorizontal: 0, paddingVertical: 0 },
-  sm: { paddingHorizontal: 16, paddingVertical: 24 },
-  md: { paddingHorizontal: 16, paddingVertical: 32 },
-  lg: { paddingHorizontal: 16, paddingVertical: 48 },
+const paddingClasses: Record<ContentPadding, string> = {
+  none: '',
+  sm: 'px-4 py-6',
+  md: 'px-4 py-8',
+  lg: 'px-4 py-12',
 };
 
 export function AppScreenLayout({
   children,
+  topBar,
   header,
   footer,
-  scrollable = true,
-  maxWidth = '5xl',
-  contentPadding = 'md',
-  background = 'default',
+  page,
+  scrollable = page?.scrollable ?? true,
+  maxWidth = page?.maxWidth ?? '5xl',
+  contentPadding = page?.contentPadding ?? 'md',
+  background = page?.background ?? 'default',
   style,
   contentStyle,
 }: AppScreenLayoutProps) {
-  const styles = useStyles();
+  const headerNode = topBar ? renderTopBar(topBar) : header;
+  const footerNode = renderFooter(footer);
+  // 'default' is the screen background, 'white' the card surface.
+  const backgroundClass = background === 'white' ? 'bg-card' : 'bg-background';
 
-  const backgroundStyle =
-    background === 'white' ? styles.bgWhite : styles.bgDefault;
-
+  // Centred (`self-center`, the web's `mx-auto`), so a capped width sits in
+  // the middle of a wide window.
   const content = (
     <View
-      style={[
-        styles.content,
-        paddingMap[contentPadding],
-        { maxWidth: maxWidthMap[maxWidth], flex: scrollable ? undefined : 1 },
-        contentStyle,
-      ]}
+      className={[
+        'w-full self-center',
+        maxWidthClasses[maxWidth],
+        paddingClasses[contentPadding],
+        scrollable ? '' : 'flex-1',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={contentStyle}
     >
       {children}
     </View>
@@ -98,48 +121,23 @@ export function AppScreenLayout({
 
   return (
     <SafeAreaView
-      style={[styles.container, backgroundStyle, style]}
+      className={`flex-1 ${backgroundClass}`}
+      style={style}
       edges={['top', 'left', 'right']}
     >
-      {header}
+      {headerNode}
       {scrollable ? (
         <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
+          className='flex-1'
+          contentContainerClassName='grow'
           keyboardShouldPersistTaps='handled'
         >
           {content}
         </ScrollView>
       ) : (
-        <View style={styles.fixedContent}>{content}</View>
+        <View className='flex-1'>{content}</View>
       )}
-      {footer}
+      {footerNode}
     </SafeAreaView>
   );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  container: {
-    flex: 1,
-  },
-  bgDefault: {
-    backgroundColor: colors.background,
-  },
-  bgWhite: {
-    backgroundColor: colors.card,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  // Centred, so a capped width sits in the middle of a wide window.
-  content: {
-    width: '100%',
-    alignSelf: 'center',
-  },
-  fixedContent: {
-    flex: 1,
-  },
-}));

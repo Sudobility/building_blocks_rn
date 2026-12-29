@@ -1,8 +1,11 @@
 /**
  * @fileoverview Themed style utilities for React Native.
  *
- * Provides `createThemedStyles()`, the standard pattern for creating
- * theme-reactive StyleSheet objects used by every component in this package.
+ * Provides `createThemedStyles()`, the earlier pattern for theme-reactive
+ * StyleSheet objects. No component here uses it any more: they style with
+ * NativeWind `className` and the theme's semantic classes.
+ *
+ * @deprecated Components style with className; removed in the next release.
  */
 import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
@@ -13,6 +16,8 @@ import type { ThemeColors } from '../theme/colors';
 type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
 /**
+ * @deprecated Components style with className; removed in the next release.
+ *
  * Create a hook that generates themed styles.
  *
  * Returns a custom hook that, when called inside a component, produces

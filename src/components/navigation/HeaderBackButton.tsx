@@ -4,8 +4,8 @@
  * built-in back and renders this. Shows the `back` icon from the icon map when provided, else a
  * chevron glyph.
  */
-import { Text, Pressable, StyleSheet } from 'react-native';
-import { useThemeColors } from '../../theme/ThemeContext';
+import { Text, Pressable } from 'react-native';
+import { useIconColor } from '@sudobility/components-rn';
 import type { NavIconComponent } from './types';
 
 export function HeaderBackButton({
@@ -17,26 +17,21 @@ export function HeaderBackButton({
   icon?: NavIconComponent;
   onPress: () => void;
 }) {
-  const colors = useThemeColors();
+  const iconColor = useIconColor('foreground');
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole='button'
       accessibilityLabel={label ?? 'Back'}
-      style={styles.btn}
+      className='px-2 py-1'
     >
       {Icon ? (
-        <Icon size={22} color={colors.text} />
+        <Icon size={22} color={iconColor} />
       ) : (
-        <Text style={[styles.glyph, { color: colors.text }]}>
+        <Text className='text-xl text-foreground'>
           {label ? `‹ ${label}` : '‹'}
         </Text>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  btn: { paddingHorizontal: 8, paddingVertical: 4 },
-  glyph: { fontSize: 20 },
-});

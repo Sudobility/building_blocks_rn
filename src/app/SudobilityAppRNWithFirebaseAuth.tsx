@@ -48,8 +48,21 @@ export interface SudobilityAppRNWithFirebaseAuthProps extends SudobilityAppRNPro
    * signed-in user (the API provider's `userId`) signs out or changes, so one
    * user's data is never shown to the next.
    */
-  queryClient?: QueryCacheLike;
+  queryClient?: QueryCacheLike | QueryClientLike;
 }
+
+/**
+ * A query client typed by shape, as the web types it. The cache reset needs
+ * `clear()`, which a react-query `QueryClient` has.
+ */
+export type QueryClientLike = {
+  getDefaultOptions: () => unknown;
+  getQueryCache: () => unknown;
+  getMutationCache: () => unknown;
+};
+
+const canClear = (client: unknown): client is QueryCacheLike =>
+  typeof (client as { clear?: unknown } | null)?.clear === 'function';
 
 export function SudobilityAppRNWithFirebaseAuth({
   children,
@@ -74,7 +87,9 @@ export function SudobilityAppRNWithFirebaseAuth({
 
   let content: ReactNode = (
     <>
-      {queryClient ? <AuthQueryCacheReset queryClient={queryClient} /> : null}
+      {canClear(queryClient) ? (
+        <AuthQueryCacheReset queryClient={queryClient} />
+      ) : null}
       {children}
     </>
   );

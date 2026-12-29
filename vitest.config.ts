@@ -26,6 +26,10 @@ export default defineConfig({
         __dirname,
         'src/__tests__/mocks/safe-area-context.ts'
       ),
+      '@sudobility/components-rn': path.resolve(
+        __dirname,
+        'src/__tests__/mocks/components-rn.ts'
+      ),
       'react-i18next': path.resolve(
         __dirname,
         'src/__tests__/mocks/react-i18next.ts'

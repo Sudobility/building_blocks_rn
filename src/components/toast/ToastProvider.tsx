@@ -31,9 +31,6 @@ import React, {
 } from 'react';
 import { View, Text, Animated, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors as designColors } from '@sudobility/design';
-import { useThemeColors } from '../../theme/ThemeContext';
-import { createThemedStyles } from '../../utils/styles';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -54,7 +51,6 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const insets = useSafeAreaInsets();
-  const styles = useToastStyles();
   const counterRef = useRef(0);
   const timeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map()
@@ -96,7 +92,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
       <View
-        style={[styles.toastContainer, { top: insets.top + 8 }]}
+        className='absolute left-4 right-4 gap-2'
+        style={{ top: insets.top + 8, zIndex: 9999 }}
         pointerEvents='box-none'
         accessibilityRole='alert'
         accessibilityLiveRegion='polite'
@@ -120,8 +117,6 @@ function ToastItem({
   toast: Toast;
   onDismiss: () => void;
 }) {
-  const colors = useThemeColors();
-  const styles = useToastStyles();
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(-20)).current;
 
@@ -140,33 +135,48 @@ function ToastItem({
     ]).start();
   }, [opacity, translateY]);
 
-  const bgColor = {
-    success: colors.success,
-    error: colors.error,
-    warning: colors.warning,
-    info: colors.info,
-  }[toast.type];
+  const { surface, text } = TOAST_CLASSES[toast.type];
 
   return (
     <Animated.View
-      style={[
-        styles.toast,
-        { backgroundColor: bgColor, opacity, transform: [{ translateY }] },
-      ]}
+      className={`rounded-lg ${surface}`}
+      style={[SHADOW, { opacity, transform: [{ translateY }] }]}
       accessibilityRole='alert'
       accessibilityLabel={`${toast.type}: ${toast.message}`}
     >
       <Pressable
-        style={styles.toastContent}
+        className='px-4 py-3 min-h-[44px] justify-center'
         onPress={onDismiss}
         accessibilityRole='button'
         accessibilityLabel={`Dismiss notification: ${toast.message}`}
       >
-        <Text style={styles.toastText}>{toast.message}</Text>
+        <Text className={`text-[15px] font-medium ${text}`}>
+          {toast.message}
+        </Text>
       </Pressable>
     </Animated.View>
   );
 }
+
+/** Each type's fill and the theme's text colour drawn on it. */
+const TOAST_CLASSES: Record<ToastType, { surface: string; text: string }> = {
+  success: { surface: 'bg-success', text: 'text-success-foreground' },
+  error: { surface: 'bg-destructive', text: 'text-destructive-foreground' },
+  warning: { surface: 'bg-warning', text: 'text-warning-foreground' },
+  info: { surface: 'bg-info', text: 'text-info-foreground' },
+};
+
+/**
+ * The drop shadow: a style, since a theme shadow class is a CSS `box-shadow`
+ * variable React Native cannot draw, and Android needs `elevation`.
+ */
+const SHADOW = {
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.15,
+  shadowRadius: 6,
+  elevation: 6,
+} as const;
 
 /**
  * Hook to access toast functionality.
@@ -178,32 +188,3 @@ export function useToast() {
   }
   return context;
 }
-
-const useToastStyles = createThemedStyles(_colors => ({
-  toastContainer: {
-    position: 'absolute' as const,
-    left: 16,
-    right: 16,
-    zIndex: 9999,
-    gap: 8,
-  },
-  toast: {
-    borderRadius: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 6,
-  },
-  toastContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    minHeight: 44,
-    justifyContent: 'center' as const,
-  },
-  toastText: {
-    color: designColors.raw.neutral[0],
-    fontSize: 15,
-    fontWeight: '500' as const,
-  },
-}));

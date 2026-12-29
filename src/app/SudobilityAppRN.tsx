@@ -25,12 +25,22 @@ import type { ErrorBoundaryProps } from '../components/error/ErrorBoundary';
 import { Theme } from '../types';
 
 /**
+ * An i18next instance, typed by shape as on the web (so two copies of
+ * i18next, or the web's own type, are accepted).
+ */
+export type I18nLike = {
+  language: string;
+  languages: readonly string[];
+  t: (...args: any[]) => any;
+};
+
+/**
  * Props for the SudobilityAppRN base app wrapper.
  */
 export interface SudobilityAppRNProps {
   children: ReactNode;
   /** Pre-configured i18n instance */
-  i18n?: I18nInstance;
+  i18n?: I18nLike;
   /**
    * Custom ThemeProvider component (optional). Defaults to this package's
    * `ThemeProvider`. The building blocks draw with or without it, so an app
@@ -149,7 +159,11 @@ export function SudobilityAppRN({
 
   // i18n
   if (i18n) {
-    content = <I18nextProvider i18n={i18n}>{content}</I18nextProvider>;
+    content = (
+      <I18nextProvider i18n={i18n as unknown as I18nInstance}>
+        {content}
+      </I18nextProvider>
+    );
   }
 
   // SafeArea (outermost)

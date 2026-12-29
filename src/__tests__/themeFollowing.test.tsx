@@ -1,6 +1,12 @@
 /**
  * @fileoverview Following the host's theme: the scheme it resolved, the design
  * theme it configured, and no provider at all.
+ *
+ * The blocks themselves have no colours of their own: like the web's, they
+ * draw with the theme's semantic NativeWind classes (`bg-background`,
+ * `text-foreground`, …), which resolve against the variables the host applied
+ * — its palette and its dark mode. So a block draws the same classes whatever
+ * the scheme, and only semantic ones.
  */
 import React from 'react';
 import { Text } from 'react-native';
@@ -15,7 +21,17 @@ import {
   useThemeColors,
 } from '../theme/ThemeContext';
 import { darkColors, getThemeColors, lightColors } from '../theme/colors';
-import { createThemedStyles } from '../utils/styles';
+import { EmptyState } from '../components/empty-state/EmptyState';
+import { AppFooter } from '../components/footer/AppFooter';
+import { AppearanceSettings } from '../components/settings/AppearanceSettings';
+import { SettingsListScreen } from '../components/settings/SettingsListScreen';
+import { LanguagePicker } from '../components/settings/LanguagePicker';
+import { AuthActionView } from '../components/header/AuthAction';
+import { AppHeader } from '../components/header/AppHeader';
+import { RequireSignIn } from '../components/auth/RequireSignIn';
+import { AppTextScreen } from '../components/pages/AppTextScreen';
+import { AppScreenLayout } from '../components/layout/AppScreenLayout';
+import { ErrorBoundary } from '../components/error/ErrorBoundary';
 import { Theme } from '../types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { __setColorScheme } from 'react-native';
@@ -115,14 +131,207 @@ describe('with no ThemeProvider', () => {
     expect(dark.result.current.colors).toBe(darkColors);
     expect(dark.result.current.scheme).toBe('dark');
   });
+});
 
-  it('createThemedStyles works, which is what every component here uses', () => {
-    __setColorScheme('dark');
-    const useStyles = createThemedStyles(colors => ({
-      box: { backgroundColor: colors.background },
-    }));
-    const { result } = renderHookSync(() => useStyles());
-    expect(result.current.box.backgroundColor).toBe(darkColors.background);
+/** Every block, drawn with enough props that its coloured parts show. */
+const blocks: Array<[string, () => React.ReactElement]> = [
+  [
+    'EmptyState',
+    () => <EmptyState message='Nothing' buttonLabel='Add' onPress={() => {}} />,
+  ],
+  [
+    'AppFooter',
+    () => (
+      <AppFooter
+        version='1.0.0'
+        companyName='Co'
+        companyUrl='https://example.com'
+        links={[{ label: 'Privacy', url: 'https://example.com/privacy' }]}
+      />
+    ),
+  ],
+  [
+    'AppearanceSettings',
+    () => (
+      <AppearanceSettings
+        theme={Theme.DARK}
+        fontSize='medium'
+        onThemeChange={() => {}}
+        onFontSizeChange={() => {}}
+      />
+    ),
+  ],
+  [
+    'SettingsListScreen',
+    () => (
+      <SettingsListScreen
+        sections={[
+          { id: 'a', label: 'A', description: 'about a' },
+          { id: 'b', label: 'B' },
+        ]}
+        onSectionPress={() => {}}
+      />
+    ),
+  ],
+  [
+    'LanguagePicker',
+    () => <LanguagePicker label='Language' helperText='Pick one' />,
+  ],
+  [
+    'AuthActionView (signed out)',
+    () => <AuthActionView user={null} onSignOut={() => {}} />,
+  ],
+  [
+    'AuthActionView (signed in)',
+    () => <AuthActionView user={{ displayName: 'Ann' }} onSignOut={() => {}} />,
+  ],
+  [
+    'AppHeader',
+    () => (
+      <AppHeader
+        logo={{ appName: 'App' }}
+        menuItems={[{ id: 'm', label: 'Menu', onPress: () => {} }]}
+        onLanguageChange={() => {}}
+      />
+    ),
+  ],
+  [
+    'RequireSignIn (notice)',
+    () => (
+      <RequireSignIn
+        user={null}
+        loading={false}
+        openSignIn={() => {}}
+        notice={{ title: 'Sign in', body: 'Needed', button: 'Go' }}
+      >
+        <Text>never</Text>
+      </RequireSignIn>
+    ),
+  ],
+  [
+    'AppTextScreen',
+    () => (
+      <AppTextScreen
+        lastUpdatedDate='today'
+        text={
+          {
+            title: 'Privacy',
+            lastUpdated: 'Updated {{date}}',
+            sections: [
+              {
+                title: 'One',
+                content: 'A <a href="https://x.y">link</a>',
+                isHtml: true,
+              },
+              { title: 'Two', items: ['first', 'second'] },
+            ],
+            contact: {
+              title: 'Contact',
+              description: 'Write to us',
+              info: {
+                emailLabel: 'Email',
+                email: 'a@b.c',
+                websiteLabel: 'Web',
+                websiteUrl: 'https://b.c',
+              },
+              gdprNotice: { title: 'GDPR', content: 'Rights' },
+            },
+          } as React.ComponentProps<typeof AppTextScreen>['text']
+        }
+      />
+    ),
+  ],
+  [
+    'AppScreenLayout',
+    () => (
+      <AppScreenLayout background='white'>
+        <Text>content</Text>
+      </AppScreenLayout>
+    ),
+  ],
+];
+
+/** The class list of every element a render drew, in document order. */
+function classesOf(container: HTMLElement): string[] {
+  return [...container.querySelectorAll('[class]')].map(
+    element => element.getAttribute('class') ?? ''
+  );
+}
+
+/** The theme's colour names: what a semantic colour class may name. */
+const SEMANTIC =
+  /^(?:background|foreground|border|input|ring|(?:primary|secondary|destructive|muted|accent|popover|card|well|success|warning|info)(?:-foreground)?)(?:\/\d+)?$/;
+
+/** A colour class (`text-foreground`, `bg-info/10`), not a size or a weight. */
+const COLOR_CLASS = /^(?:[a-z]+:)*(?:text|bg|border(?:-[trblxyse])?)-(.+)$/;
+const NOT_A_COLOR =
+  /^(?:xs|sm|base|lg|xl|\d?xl|\[\d+px\]|center|left|right|\d+|0\.5|px|t|b|l|r|x|y|s|e)$/;
+
+describe('the blocks follow the host theme through NativeWind', () => {
+  afterEach(() => {
+    __setColorScheme('light');
+  });
+
+  it.each(blocks)(
+    "%s draws only the theme's semantic colour classes",
+    async (_name, draw) => {
+      const { container, unmount } = await render(draw());
+      const colourClasses = classesOf(container)
+        .flatMap(list => list.split(/\s+/))
+        .map(token => COLOR_CLASS.exec(token)?.[1])
+        .filter(
+          (name): name is string =>
+            name !== undefined && !NOT_A_COLOR.test(name)
+        );
+      expect(colourClasses.length).toBeGreaterThan(0);
+      expect(colourClasses.filter(name => !SEMANTIC.test(name))).toEqual([]);
+      unmount();
+    }
+  );
+
+  it.each(blocks)(
+    '%s draws the same in light and dark, with no ThemeProvider or under one',
+    async (_name, draw) => {
+      __setColorScheme('light');
+      const light = await render(draw());
+      const lightClasses = classesOf(light.container);
+      light.unmount();
+
+      __setColorScheme('dark');
+      const dark = await render(draw());
+      const darkClasses = classesOf(dark.container);
+      dark.unmount();
+
+      const provided = await render(
+        <ThemeProvider colorScheme='dark'>{draw()}</ThemeProvider>
+      );
+      const providedClasses = classesOf(provided.container);
+      provided.unmount();
+
+      // Dark mode is the host's variables, not a second set of classes.
+      expect(lightClasses.length).toBeGreaterThan(0);
+      expect(darkClasses).toEqual(lightClasses);
+      expect(providedClasses).toEqual(lightClasses);
+      expect(lightClasses.join(' ')).not.toMatch(/\bdark:/);
+    }
+  );
+
+  it('ErrorBoundary draws its fallback with the theme too', async () => {
+    const Throw = () => {
+      throw new Error('boom');
+    };
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container, unmount } = await render(
+      <ErrorBoundary>
+        <Throw />
+      </ErrorBoundary>
+    );
+    spy.mockRestore();
+    const classes = classesOf(container).join(' ');
+    expect(classes).toContain('bg-background');
+    expect(classes).toContain('bg-primary');
+    expect(classes).toContain('text-primary-foreground');
+    unmount();
   });
 });
 

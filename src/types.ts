@@ -10,6 +10,17 @@ import type { ComponentType, ReactNode } from 'react';
 // Re-export LanguageConfig from constants
 export type { LanguageConfig } from './constants/languages';
 
+/**
+ * An icon component: a web one (styled by \`className\`, as
+ * \`@sudobility/building_blocks\` types it) or a React Native one (\`size\`,
+ * \`color\`). Blocks pass all three; each icon takes what it knows.
+ */
+export type BlockIcon = ComponentType<{
+  className?: string;
+  size?: number;
+  color?: string;
+}>;
+
 // ============================================================================
 // Navigation Types
 // ============================================================================
@@ -27,7 +38,7 @@ export interface MenuItemConfig {
    * Icon component (RN style: accepts size and color). Optional, as on the
    * web: an item without one is drawn as its label.
    */
-  icon?: ComponentType<{ size?: number; color?: string }>;
+  icon?: BlockIcon;
   /**
    * Route name for React Navigation. Informational — the header calls
    * `onPress`; the app's handler does the navigating.
@@ -276,7 +287,7 @@ export interface TextPageContent {
 
 export interface SettingsSectionConfig {
   id: string;
-  icon?: ComponentType<{ size?: number; color?: string }>;
+  icon?: BlockIcon;
   label: string;
   description?: string;
   content: ReactNode;

@@ -8,7 +8,6 @@
  */
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { createThemedStyles } from '../../utils/styles';
 
 export interface EmptyStateProps {
   /** Descriptive message shown above the action button */
@@ -20,58 +19,29 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({ message, buttonLabel, onPress }: EmptyStateProps) {
-  const styles = useStyles();
   const showButton = buttonLabel != null && onPress != null;
 
+  // The web's classes; `grow` where the web has `flex-1`, so it also fills a
+  // scroll view's content container.
   return (
-    <View style={styles.container}>
-      <Text style={[styles.message, showButton && styles.messageWithButton]}>
+    <View className='grow items-center justify-center px-8'>
+      <Text
+        className={`text-muted-foreground text-center text-[15px] leading-relaxed${showButton ? ' mb-5' : ''}`}
+      >
         {message}
       </Text>
       {showButton && (
         <Pressable
-          style={styles.button}
+          className='bg-primary rounded-md px-6 py-2 min-h-[44px] items-center justify-center'
           onPress={onPress}
           accessibilityRole='button'
           accessibilityLabel={buttonLabel}
         >
-          <Text style={styles.buttonText}>{buttonLabel}</Text>
+          <Text className='text-primary-foreground text-sm font-medium'>
+            {buttonLabel}
+          </Text>
         </Pressable>
       )}
     </View>
   );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  message: {
-    fontSize: 15,
-    textAlign: 'center',
-    lineHeight: 22,
-    color: colors.textSecondary,
-  },
-  // The web's `mb-5` between the message and the button.
-  messageWithButton: {
-    marginBottom: 20,
-  },
-  // The web's primary button: the theme's primary, not a fixed blue.
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 6,
-    minHeight: 44,
-    paddingHorizontal: 24,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: {
-    color: colors.primaryForeground,
-    fontSize: 14,
-    fontWeight: '500',
-  },
-}));

@@ -24,7 +24,7 @@ import type {
 import {
   initialNativeDeviceLayout,
   subscribeNativeDeviceLayout,
-} from '../native/DeviceLayout';
+} from '@sudobility/native_modules_rn';
 
 /** The status bar's own height, past which a top inset means a notch. */
 const STATUS_BAR_HEIGHT = Platform.OS === 'android' ? 28 : 20;

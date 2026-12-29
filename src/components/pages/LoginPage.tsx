@@ -50,7 +50,10 @@ export type LoginPageColorVariant =
  * Text content for the LoginPage: the page's headings, and every string the
  * form (`LoginView`) shows.
  */
-export interface LoginPageText extends LoginViewText {
+export interface LoginPageText
+  extends
+    Omit<LoginViewText, 'missingFields' | 'missingEmail'>,
+    Partial<Pick<LoginViewText, 'missingFields' | 'missingEmail'>> {
   /** The heading while creating an account. */
   createAccount: string;
   /** The heading while signing in. */

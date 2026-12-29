@@ -10,7 +10,6 @@
  */
 import React, { useEffect, type ComponentType } from 'react';
 import { View, Text, Pressable, ActivityIndicator } from 'react-native';
-import { createThemedStyles } from '../../utils/styles';
 
 export interface RequireSignInNotice {
   /** Optional heading. Omit for apps whose notice is body + button only. */
@@ -54,14 +53,13 @@ export function RequireSignIn({
   notice,
   signedOut,
 }: RequireSignInProps) {
-  const styles = useStyles();
   const signedIn = isSignedIn ?? Boolean(user);
 
   if (loading) {
     return (
       <>
         {loadingFallback ?? (
-          <View style={styles.center}>
+          <View className='flex-1 items-center justify-center'>
             <ActivityIndicator size='large' />
           </View>
         )}
@@ -93,29 +91,38 @@ function SignedOutNotice({
   closeSignIn?: () => void;
   notice: RequireSignInNotice;
 }) {
-  const styles = useStyles();
   useEffect(() => {
     openSignIn();
     return () => closeSignIn?.();
   }, [openSignIn, closeSignIn]);
 
   return (
-    <View style={styles.center} testID='signed-out-notice'>
+    <View
+      className='flex-1 items-center justify-center px-4 py-16'
+      testID='signed-out-notice'
+    >
       {notice.title ? (
-        <Text style={styles.title} accessibilityRole='header'>
+        <Text
+          className='text-2xl font-semibold text-foreground text-center'
+          accessibilityRole='header'
+        >
           {notice.title}
         </Text>
       ) : null}
-      <Text style={[styles.body, notice.title ? styles.bodyAfterTitle : null]}>
+      <Text
+        className={`text-base text-muted-foreground text-center${notice.title ? ' mt-3' : ''}`}
+      >
         {notice.body}
       </Text>
       <Pressable
         onPress={() => openSignIn()}
-        style={styles.button}
+        className='mt-6 min-h-[44px] justify-center px-4 py-2 rounded-md bg-primary'
         accessibilityRole='button'
         accessibilityLabel={notice.button}
       >
-        <Text style={styles.buttonText}>{notice.button}</Text>
+        <Text className='text-sm font-medium text-primary-foreground'>
+          {notice.button}
+        </Text>
       </Pressable>
     </View>
   );
@@ -158,44 +165,3 @@ export function createRequireSignIn(
     );
   };
 }
-
-const useStyles = createThemedStyles(colors => ({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 48,
-  },
-  // The web's `Heading size='2xl' weight='semibold'`.
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: colors.text,
-    textAlign: 'center',
-  },
-  // The web's `mt-3`, and only under a title.
-  bodyAfterTitle: {
-    marginTop: 12,
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  button: {
-    marginTop: 24,
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-  },
-  buttonText: {
-    color: colors.primaryForeground,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-}));

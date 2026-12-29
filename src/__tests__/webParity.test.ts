@@ -1,6 +1,6 @@
 /**
- * @fileoverview Parity with the web package's data, and the packaging rule
- * that keeps this package's screens styled.
+ * @fileoverview Parity with the web package's data, and the styling rules
+ * the components follow (the web's classes, the theme's colours).
  *
  * The web checks read `@sudobility/building_blocks`' source from the sibling
  * checkout (`../building_blocks`). Where it is not there — CI, a lone clone —
@@ -66,90 +66,36 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** React Native's own components: a `className` on one of these is inert. */
-const CORE_COMPONENTS = [
-  'View',
-  'Text',
-  'Pressable',
-  'ScrollView',
-  'FlatList',
-  'SectionList',
-  'Image',
-  'TextInput',
-  'Modal',
-  'SafeAreaView',
-  'KeyboardAvoidingView',
-  'ActivityIndicator',
-  'TouchableOpacity',
-  'Animated\\.View',
-  'Animated\\.Text',
-];
+const componentFiles = sourceFiles(join(srcDir, 'components'));
 
-describe('packaging: this package is loaded from compiled dist', () => {
+describe('styling: components take className, as on the web', () => {
   /*
-    NativeWind turns `className` into style in JSX the app's Babel compiles.
-    Apps load this package from `dist`, which calls `react/jsx-runtime`
-    directly, so a `className` on a core component here does nothing and the
-    screen renders unstyled. A class may only be handed, as a prop, to a
-    `@sudobility/components-rn` component — that package is compiled from
-    source by the app.
+    Metro reads this package's source, so NativeWind styles its JSX and the
+    components carry the web's Tailwind classes. Colours come only from the
+    theme's semantic classes, which resolve against the host's variables (its
+    palette and its dark mode) — never from a computed style or a palette.
   */
-  const files = sourceFiles(srcDir);
+  it('finds the components', () => {
+    expect(componentFiles.length).toBeGreaterThan(10);
+  });
 
-  it('puts no className on a core React Native component', () => {
-    const pattern = new RegExp(
-      `<(?:${CORE_COMPONENTS.join('|')})\\b[^>]*\\bclassName=`,
-      's'
-    );
-    const offenders = files.filter(file =>
-      pattern.test(readFileSync(file, 'utf8'))
+  it('no component styles with createThemedStyles', () => {
+    const offenders = componentFiles.filter(file =>
+      /\bcreateThemedStyles\b/.test(readFileSync(file, 'utf8'))
     );
     expect(offenders).toEqual([]);
   });
 
-  const componentsRnSrc = resolve(
-    srcDir,
-    '../node_modules/@sudobility/components-rn/src'
-  );
-
-  it.skipIf(!existsSync(componentsRnSrc))(
-    'hands components-rn only classes that package already uses',
-    () => {
-      // An app's Tailwind scans components-rn, not this package: a class that
-      // appears only here is never generated.
-      const classes = new Set<string>();
-      for (const file of files) {
-        const source = readFileSync(file, 'utf8');
-        if (!/\bclassName=|ClassName=|title: '|link: '/.test(source)) continue;
-        for (const [, literal] of source.matchAll(
-          /(?:className|title|link)(?:=|: )\{?[`'"]([^`'"]+)[`'"]/g
-        )) {
-          literal
-            .split(/\s+/)
-            .filter(token => /^[a-z][a-z0-9:/.[\]-]*$/.test(token))
-            .forEach(token => classes.add(token));
-        }
-      }
-      expect(classes.size).toBeGreaterThan(0);
-
-      const haystack = (function read(dir: string): string {
-        return readdirSync(dir)
-          .map(entry => {
-            const path = join(dir, entry);
-            if (statSync(path).isDirectory()) return read(path);
-            return /\.tsx?$/.test(entry) ? readFileSync(path, 'utf8') : '';
-          })
-          .join('\n');
-      })(componentsRnSrc);
-
-      const missing = [...classes].filter(
-        token =>
-          !new RegExp(
-            `(^|[\\s'"\`])${token.replace(/[.[\]/]/g, '\\$&')}($|[\\s'"\`])`,
-            'm'
-          ).test(haystack)
-      );
-      expect(missing).toEqual([]);
-    }
-  );
+  it('no component uses a literal palette colour class', () => {
+    const palette =
+      /\b(?:text|bg|border)-(?:gray|slate|zinc|neutral|blue|red|green|yellow|white|black)-?/;
+    const offenders = componentFiles.flatMap(file =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .map((line, index) => ({ line, index }))
+        .filter(({ line }) => palette.test(line))
+        .map(({ line, index }) => `${file}:${index + 1}: ${line.trim()}`)
+    );
+    expect(offenders).toEqual([]);
+  });
 });

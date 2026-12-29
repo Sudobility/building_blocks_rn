@@ -6,7 +6,7 @@
  *
  * Window size is driven through the react-native mock's `__setWindowDimensions`; the screen
  * renderers return plain `<Text>` so assertions can match on text content. No ThemeProvider is
- * needed — `useThemeColors` never throws without one.
+ * needed — the panel colours itself with theme classes.
  */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';

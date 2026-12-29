@@ -15,14 +15,21 @@
 import React, { useMemo, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { AppScreenLayout } from './AppScreenLayout';
+import type { FooterConfig, TopBarConfig } from './shell-config';
 import { PageConfigContext, type PageConfig } from './PageConfig';
 
 export interface AppShellProps {
   children: React.ReactNode;
-  /** Optional header (e.g. an `AppHeader`). */
+  /** The top bar, as the web configures it; wins over `header`. */
+  topBar?: TopBarConfig;
+  /** A ready-made header node (RN's earlier form). */
   header?: React.ReactNode;
-  /** Optional footer. */
-  footer?: React.ReactNode;
+  /** The footer: the web's config or a ready-made node. */
+  footer?: FooterConfig | React.ReactNode;
+  /** The web's breadcrumbs: a stack's back button is the trail; ignored. */
+  breadcrumbs?: unknown;
+  /** The web's breadcrumb link component; ignored. */
+  breadcrumbLinkComponent?: unknown;
   /**
    * Screen-level page defaults. A screen overrides these at runtime via
    * `useSetPageConfig`; the override is merged in last.
@@ -38,6 +45,7 @@ export interface AppShellProps {
 
 export function AppShell({
   children,
+  topBar,
   header,
   footer,
   pageDefaults,
@@ -52,6 +60,7 @@ export function AppShell({
   return (
     <PageConfigContext.Provider value={ctx}>
       <AppScreenLayout
+        topBar={topBar}
         header={header}
         footer={footer}
         scrollable={merged.scrollable}

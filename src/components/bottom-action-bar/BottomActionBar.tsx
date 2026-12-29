@@ -11,7 +11,6 @@ import { View, StyleSheet } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
-import { createThemedStyles } from '../../utils/styles';
 
 export interface BottomActionBarProps {
   /** The button(s) to pin to the bottom. */
@@ -23,7 +22,6 @@ export interface BottomActionBarProps {
 const SPACING = 16;
 
 export function BottomActionBar({ children, style }: BottomActionBarProps) {
-  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useContext(BottomTabBarHeightContext);
   // Above a tab/tool bar: it already covers the home indicator, so just add
@@ -33,15 +31,17 @@ export function BottomActionBar({ children, style }: BottomActionBarProps) {
   const hasTabBar = (tabBarHeight ?? 0) > 0;
   const paddingBottom = hasTabBar ? SPACING : insets.bottom + SPACING;
 
-  return <View style={[styles.bar, { paddingBottom }, style]}>{children}</View>;
+  // The top border stays a hairline (no class draws one); its colour and the
+  // fill are the theme's.
+  return (
+    <View
+      className='px-4 pt-3 border-border bg-background'
+      style={[
+        { borderTopWidth: StyleSheet.hairlineWidth, paddingBottom },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
-
-const useStyles = createThemedStyles(colors => ({
-  bar: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    backgroundColor: colors.background,
-  },
-}));

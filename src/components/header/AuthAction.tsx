@@ -14,7 +14,6 @@
  */
 import React, { useState, type ComponentType, type ReactNode } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
-import { createThemedStyles } from '../../utils/styles';
 
 /**
  * The minimal user shape `AuthActionView` reads. Every app's `useAuth()` exposes
@@ -104,7 +103,6 @@ export function AuthActionView({
   labels,
   renderAvatar,
 }: AuthActionViewProps) {
-  const styles = useStyles();
   const [open, setOpen] = useState(false);
 
   const loginText = loginButtonText ?? labels?.login ?? 'Log in';
@@ -115,12 +113,14 @@ export function AuthActionView({
     return (
       <Pressable
         onPress={() => onLoginPress?.()}
-        style={styles.loginButton}
+        className='min-h-[44px] justify-center px-4 py-2 rounded-lg bg-primary'
         accessibilityRole='button'
         accessibilityLabel={loginText}
         testID='log-in-button'
       >
-        <Text style={styles.loginText}>{loginText}</Text>
+        <Text className='text-sm font-semibold text-primary-foreground'>
+          {loginText}
+        </Text>
       </Pressable>
     );
   }
@@ -143,16 +143,16 @@ export function AuthActionView({
           renderAvatar(user)
         ) : (
           <View
-            style={[
-              styles.avatar,
-              {
-                width: avatarSize,
-                height: avatarSize,
-                borderRadius: avatarSize / 2,
-              },
-            ]}
+            className='bg-muted items-center justify-center'
+            style={{
+              width: avatarSize,
+              height: avatarSize,
+              borderRadius: avatarSize / 2,
+            }}
           >
-            <Text style={styles.avatarText}>{initials(name)}</Text>
+            <Text className='text-sm font-semibold text-foreground'>
+              {initials(name)}
+            </Text>
           </View>
         )}
       </Pressable>
@@ -162,12 +162,15 @@ export function AuthActionView({
         animationType='fade'
         onRequestClose={close}
       >
-        <Pressable style={styles.backdrop} onPress={close}>
-          <View style={styles.menu} accessibilityRole='menu'>
+        <Pressable className='flex-1 items-end pt-14 px-3' onPress={close}>
+          <View
+            className='min-w-48 rounded-xl bg-card border border-border py-1'
+            accessibilityRole='menu'
+          >
             {menuItems.map(m => (
               <React.Fragment key={m.id}>
                 <Pressable
-                  style={styles.menuItem}
+                  className='flex-row items-center gap-2 min-h-[44px] px-4 py-3'
                   accessibilityRole='menuitem'
                   onPress={() => {
                     close();
@@ -175,21 +178,21 @@ export function AuthActionView({
                   }}
                 >
                   {m.icon}
-                  <Text style={styles.menuLabel}>{m.label}</Text>
+                  <Text className='text-[15px] text-foreground'>{m.label}</Text>
                 </Pressable>
-                {m.dividerAfter && <View style={styles.divider} />}
+                {m.dividerAfter && <View className='h-px bg-border my-1' />}
               </React.Fragment>
             ))}
-            {dividerBeforeSignOut && <View style={styles.divider} />}
+            {dividerBeforeSignOut && <View className='h-px bg-border my-1' />}
             <Pressable
-              style={styles.menuItem}
+              className='flex-row items-center gap-2 min-h-[44px] px-4 py-3'
               accessibilityRole='menuitem'
               onPress={() => {
                 close();
                 onSignOut();
               }}
             >
-              <Text style={styles.menuLabel}>{signOutText}</Text>
+              <Text className='text-[15px] text-foreground'>{signOutText}</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -250,60 +253,3 @@ export function createAuthAction(
     );
   };
 }
-
-const useStyles = createThemedStyles(colors => ({
-  loginButton: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: colors.primary,
-  },
-  loginText: {
-    color: colors.primaryForeground,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  avatar: {
-    backgroundColor: colors.surfaceSecondary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  backdrop: {
-    flex: 1,
-    alignItems: 'flex-end',
-    paddingTop: 56,
-    paddingHorizontal: 12,
-  },
-  menu: {
-    minWidth: 180,
-    borderRadius: 12,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 4,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 44,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  menuLabel: {
-    color: colors.text,
-    fontSize: 15,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 4,
-  },
-}));
