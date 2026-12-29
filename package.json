@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/building_blocks_rn",
-  "version": "0.0.138",
+  "version": "0.0.139",
   "description": "Higher-level shared UI building blocks for Sudobility React Native apps",
   "type": "module",
   "main": "./dist/index.js",
@@ -57,7 +57,7 @@
     "react-native-in-app-review": ">=4.4.2",
     "@sudobility/components-rn": "^1.0.166",
     "@sudobility/native_modules_rn": ">=0.0.1",
-    "@sudobility/auth_lib": ">=0.0.135"
+    "@sudobility/auth_lib": ">=0.0.136"
   },
   "peerDependenciesMeta": {
     "firebase": {
