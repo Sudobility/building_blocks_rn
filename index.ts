@@ -46,7 +46,7 @@ export type {
   SudobilityAppRNProps,
 } from './src/web-names';
 
-// SafeSubscriptionContext moved to @sudobility/subscription_pages_rn so this
+// SafeSubscriptionContext lives in @sudobility/subscription_pages so this
 // package keeps no subscription code (RN mirror of the web building_blocks /
 // subscription_pages split).
 

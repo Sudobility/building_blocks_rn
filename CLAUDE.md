@@ -9,7 +9,7 @@ Higher-level shared UI building blocks for Sudobility React Native apps — the 
 counterpart to `@sudobility/building_blocks` (web). Pre-built screens (login,
 settings, legal/text), the theme system, i18n, toast, the app
 shell and layout primitives, consumed by downstream apps. Subscription screens
-now live in `@sudobility/subscription_pages_rn` — none ship here. BUSL-1.1, ESM
+now live in `@sudobility/subscription_pages` (web and RN in one package) — none ship here. BUSL-1.1, ESM
 (`"type": "module"`), Bun only (never npm). TS strict, bundler resolution,
 `@/*` → `./src/*`. Metro reads the **source** (`index.ts`, `firebase.ts`,
 `src/`) through each export's `react-native` condition; `dist/` (JS + `.d.ts`,
@@ -133,7 +133,7 @@ Split so apps that do not use Firebase never pull it in, enforced at the
   given). Each slot is optional/replaceable.
   `SudobilityAppRNWithFirebaseAuth` adds, inside those: `AuthProviderWrapper` >
   `ApiProvider` > `AppProviders` > content — **`AppProviders` is inside auth
-  and API, as on the web**, so it can read both (`entity_pages_rn`'s entity
+  and API, as on the web**, so it can read both (`entity_pages`'s entity
   provider depends on that). Given a `queryClient` it also mounts
   `AuthQueryCacheReset`. The web prop names are the primary ones;
   `AuthProvider`, `ApiProviderComponent`, `ThemeProviderComponent`,

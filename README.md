@@ -103,7 +103,7 @@ The building blocks follow the app, as the web ones follow the page:
 | `WebAuth` | Loopback OAuth bridge (macOS/Windows desktop sign-in) |
 | `requestInAppReview` / `recordSuccessfulActionAndPromptForReview` | In-app review prompts |
 
-> Subscription screens were moved to `@sudobility/subscription_pages_rn`; this
+> Subscription screens were moved to `@sudobility/subscription_pages` (web and RN); this
 > package no longer ships subscription UI.
 
 ## Native desktop bridges
